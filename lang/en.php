@@ -24,7 +24,7 @@ return [
     // Home / advertising
     'hero_eyebrow'    => 'Real promotions and discounts',
     'hero_title'      => 'Your vision deserves to look good',
-    'hero_subtitle'   => 'Scan, sign up and discover the best discounts on prescription glasses, sunglasses, contacts and accessories.',
+    'hero_subtitle'   => 'Scan, sign up and discover the best discounts on prescription glasses, sunglasses, contacts and accessories. The discount applies when you register.',
     'btn_see_promo'   => 'See promotions',
     'btn_whatsapp'    => 'Ask via WhatsApp',
     'featured_title'  => 'Featured products',
@@ -127,7 +127,7 @@ return [
     'err_not_config'  => 'Supabase not configured. Copy .env.example to .env and follow docs/setup-supabase.md',
 
     // Success
-    'success_registered' => 'Account created successfully! Welcome to Óptica Tu Visión.',
+    'success_registered' => 'Account created successfully! Your discount awaits you in My Discounts.',
     'success_login'      => 'Logged in successfully.',
     'success_logout'     => 'Logged out.',
     'reg_check_email'    => 'Check your email to confirm your account, then log in.',

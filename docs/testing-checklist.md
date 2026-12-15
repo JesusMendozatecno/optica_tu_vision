@@ -26,7 +26,7 @@
 
 | # | Prueba | Estado |
 |---|--------|--------|
-| 2.1 | QR (en `qr.php`) apunta a `registro.php` | ✅ |
+| 2.1 | QR (en `qr.php`) apunta a `index.php` (inicio) | ✅ |
 | 2.2 | Registro crea usuario y entra a la home | ⏳ |
 | 2.3 | Login con credenciales correctas | ⏳ |
 | 2.4 | Login con credenciales incorrectas muestra error | ⏳ |
@@ -117,7 +117,7 @@
 
 ## Criterios de aceptación finales (SPEC §21)
 
-- [x] Flujo QR → registro → home implementado
+- [x] Flujo QR → inicio → registro → home (con descuento) implementado
 - [x] Catálogo con buscador, filtros y orden
 - [x] Reseñas con estrellas (solo registrados, una por producto)
 - [x] Descuentos NO acumulables (mejor descuento único)

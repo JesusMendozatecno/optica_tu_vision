@@ -25,7 +25,7 @@
         <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
             <!-- Marca -->
             <div>
-                <img src="<?= BASE_URL ?>/assets/img/logo-placeholder.svg" alt="<?= e(OPTICA_NAME) ?>" class="h-10 w-auto mb-3 brightness-0 invert">
+                <img src="<?= BASE_URL ?>/assets/img/logo.png" alt="<?= e(OPTICA_NAME) ?>" class="h-10 w-auto mb-3">
                 <p class="text-white/70 leading-relaxed"><?= t('footer_about') ?></p>
             </div>
 

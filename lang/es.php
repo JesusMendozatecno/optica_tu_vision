@@ -24,7 +24,7 @@ return [
     // Home / publicidad
     'hero_eyebrow'    => 'Promociones y descuentos reales',
     'hero_title'      => 'Tu visión merece verse bien',
-    'hero_subtitle'   => 'Escanea, regístrate y descubre los mejores descuentos en lentes de graduación, sol, contacto y accesorios.',
+    'hero_subtitle'   => 'Escanea, regístrate y descubre los mejores descuentos en lentes de graduación, sol, contacto y accesorios. El descuento se aplica al registrarse.',
     'btn_see_promo'   => 'Ver promociones',
     'btn_whatsapp'    => 'Consultar por WhatsApp',
     'featured_title'  => 'Productos destacados',
@@ -127,7 +127,7 @@ return [
     'err_not_config'  => 'Falta configurar Supabase. Copia .env.example a .env y sigue docs/setup-supabase.md',
 
     // Éxito
-    'success_registered' => '¡Cuenta creada con éxito! Bienvenido a Óptica Tu Visión.',
+    'success_registered' => '¡Cuenta creada con éxito! Tu descuento te espera en Mis descuentos.',
     'success_login'      => 'Sesión iniciada correctamente.',
     'success_logout'     => 'Sesión cerrada.',
     'reg_check_email'    => 'Revisa tu correo para confirmar tu cuenta y luego inicia sesión.',

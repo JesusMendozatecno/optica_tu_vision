@@ -11,9 +11,9 @@
 
 **Óptica Tu Visión** es fundamentalmente una **página de publicidad y promoción**
 para la óptica, con un sistema de descuentos y reseñas de productos integrado.
-El cliente escanea un **QR impreso** en la óptica, llega a un **registro sencillo**,
-y a continuación a la **página principal** donde ve productos, promociones y descuentos
-generados por el sistema.
+El cliente escanea un **QR impreso** en la óptica, llega a la **página principal**,
+se registra con un **registro sencillo** y a partir de ese momento recibe sus
+**descuentos** (productos en oferta, promociones y cupones) del sistema.
 
 > 🎯 **Enfoque principal:** PUBLICIDAD. El sitio es un escaparate digital llamativo
 > que promociona productos, promociones y descuentos. **No es una tienda en línea**:
@@ -46,7 +46,7 @@ generados por el sistema.
 | # | Módulo | Descripción |
 |---|--------|-------------|
 | 0 | **Página de publicidad** | Escaparate visual: banners, promociones y CTAs (enfoque principal) |
-| 1 | QR de acceso | Generado en la web (JS) que apunta al registro |
+| 1 | QR de acceso | Generado en la web (JS) que apunta al inicio |
 | 2 | Registro / Login | Nombre, correo, teléfono, contraseña + sesión persistente |
 | 3 | Catálogo | 20 productos de ejemplo, buscador, filtros, orden |
 | 4 | Detalle de producto | Ficha completa + reseñas con estrellas |
@@ -334,16 +334,18 @@ CREATE INDEX idx_promotions_active   ON promotions(active, starts_at, expires_at
 
 ---
 
-## 8. Flujo Principal (QR → Registro → Principal)
+## 8. Flujo Principal (QR → Inicio → Registro → Principal)
 
 ```
 1. Cliente escanea QR impreso en la óptica
         │
         ▼
-2. /registro.php  ── ¿Tiene cuenta? ──Sí──▶ /login.php ──▶ 4
+2. /index.php  (PÁGINA PRINCIPAL — el cliente ve banner, productos y promociones)
+        │
+        ├── ¿Tiene cuenta? ──Sí──▶ /login.php ──▶ 5
         │ No
         ▼
-   Formulario sencillo:
+   /registro.php — Formulario sencillo:
    • Nombre completo
    • Correo electrónico
    • Teléfono
@@ -353,9 +355,10 @@ CREATE INDEX idx_promotions_active   ON promotions(active, starts_at, expires_at
         ▼
 3. Supabase Auth crea la cuenta → perfil en tabla `profiles`
    → Se otorga el cupón de bienvenida configurable (§11)
+   → **El descuento se aplica al registrarse**
         │
         ▼
-4. /index.php  (PÁGINA PRINCIPAL)
+4. /index.php  (PÁGINA PRINCIPAL con sesión iniciada)
    • Banner promocional destacado
    • 8 productos destacados con precio y descuento
    • Categorías (graduados, sol, contacto, accesorios)
@@ -365,7 +368,7 @@ CREATE INDEX idx_promotions_active   ON promotions(active, starts_at, expires_at
 5. /catalogo.php  → buscador + filtros + orden
 6. /producto.php?id=  → ficha + estrellas + "Consultar por WhatsApp"
 7. /descuentos.php  → "Mis descuentos" (cupones + puntos)
-8. /panel/  → administración (empleado/superadmin)
+8. /panel/  → administración (empleado/superadmin) e inicio del cliente (galería + accesos)
 ```
 
 ---
@@ -374,7 +377,8 @@ CREATE INDEX idx_promotions_active   ON promotions(active, starts_at, expires_at
 
 ### 9.1 Generador de QR (`/qr.php`)
 
-- Genera en el navegador (con `qrcode.js`) un QR apuntando a **`/registro.php`**.
+- Genera en el navegador (con `qrcode.js`) un QR apuntando a **`/index.php`** (inicio).
+  Desde allí el cliente se registra y recibe su descuento.
 - Muestra: vista previa, botón de imprimir, botón de descargar PNG.
 - **Acceso:** solo usuarios staff (empleado/superadmin).
 
@@ -660,7 +664,7 @@ Rol:       superadmin
 
 El sistema se considerará completo cuando:
 
-- [ ] El QR lleve al registro y el registro lleve a la home sin errores.
+- [ ] El QR lleve al inicio y el registro lleve a la home (con descuento) sin errores.
 - [ ] Un cliente nuevo puede registrarse, iniciar sesión y volver más tarde (sesión persistente).
 - [ ] La home muestre el banner y exactamente 8 productos destacados.
 - [ ] El catálogo permita buscar, filtrar por categoría/precio y ordenar.

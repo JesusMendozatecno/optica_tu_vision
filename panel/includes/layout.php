@@ -19,6 +19,20 @@ function panel_require_staff(): void
     }
 }
 
+/** Exige sesión (cualquier rol) — usado por el panel de inicio de clientes. */
+function panel_require_login(): void
+{
+    if (!is_logged_in()) {
+        redirect(BASE_URL . '/login.php');
+    }
+}
+
+/** ¿Es cliente (y no staff)? */
+function is_client(): bool
+{
+    return !has_role('empleado', 'superadmin');
+}
+
 /** ¿Es superadmin? */
 function is_super(): bool
 {
@@ -74,6 +88,10 @@ function panel_nav_items(): array
         ['key' => 'clientes',   'icon' => '👥', 'label' => 'Clientes',    'url' => BASE_URL . '/panel/clientes.php',  'roles' => ['empleado', 'superadmin']],
         ['key' => 'mensajes',   'icon' => '✉️', 'label' => 'Mensajes',    'url' => BASE_URL . '/panel/mensajes.php',  'roles' => ['empleado', 'superadmin']],
         ['key' => 'qr',         'icon' => '🔲', 'label' => 'Generar QR',  'url' => BASE_URL . '/qr.php',              'roles' => ['empleado', 'superadmin']],
+        // Panel de inicio del cliente
+        ['key' => 'inicio',     'icon' => '🏠', 'label' => 'Mi inicio',   'url' => BASE_URL . '/panel/index.php',     'roles' => ['cliente']],
+        ['key' => 'catalogo',   'icon' => '🕶️', 'label' => 'Catálogo',   'url' => BASE_URL . '/catalogo.php',        'roles' => ['cliente']],
+        ['key' => 'mis',        'icon' => '🎟️', 'label' => 'Mis descuentos', 'url' => BASE_URL . '/descuentos.php',  'roles' => ['cliente']],
     ];
 
     return array_values(array_filter($items, fn($i) => has_role(...$i['roles'])));
@@ -117,9 +135,9 @@ function panel_header(string $title, string $active): void
         <!-- Marca -->
         <div class="p-5 border-b border-white/10">
             <a href="<?= BASE_URL ?>/index.php" class="flex items-center gap-2">
-                <img src="<?= asset('img/logo-placeholder.svg') ?>" alt="<?= e(OPTICA_NAME) ?>" class="h-9 w-auto brightness-0 invert">
+                <img src="<?= asset('img/logo.png') ?>" alt="<?= e(OPTICA_NAME) ?>" class="h-9 w-auto">
             </a>
-            <p class="text-xs mt-2" style="color:rgba(201,162,39,.9)">🧑‍💼 Panel de administración</p>
+            <p class="text-xs mt-2" style="color:rgba(201,162,39,.9)"><?= is_client() ? '🎟️ Mi panel de descuentos' : '🧑‍💼 Panel de administración' ?></p>
         </div>
 
         <!-- Navegación -->
@@ -162,8 +180,9 @@ function panel_header(string $title, string $active): void
 
                 <div class="flex items-center gap-2 shrink-0">
                     <span class="hidden sm:inline text-sm text-navy/60 truncate max-w-[120px]">👋 <?= e($user['name'] ?? '') ?></span>
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-full <?= is_super() ? 'bg-gold text-white' : 'bg-navy text-white' ?>">
-                        <?= is_super() ? 'SUPERADMIN' : 'EMPLEADO' ?>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full
+                        <?= is_super() ? 'bg-gold text-white' : (is_client() ? 'bg-nudelight text-navy border border-nude' : 'bg-navy text-white') ?>">
+                        <?= is_super() ? 'SUPERADMIN' : (is_client() ? 'CLIENTE' : 'EMPLEADO') ?>
                     </span>
                 </div>
             </div>
@@ -182,7 +201,7 @@ function panel_footer(): void
     </main>
 
     <footer class="px-6 py-4 text-center text-xs" style="color:rgba(30,58,95,.5)">
-        © <?= date('Y') ?> <?= e(OPTICA_NAME) ?> · Panel administrativo
+        © <?= date('Y') ?> <?= e(OPTICA_NAME) ?> · <?= is_client() ? 'Panel del cliente' : 'Panel administrativo' ?>
     </footer>
     </div>
 </div>

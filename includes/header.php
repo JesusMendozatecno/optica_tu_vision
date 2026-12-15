@@ -18,9 +18,9 @@ $user = current_user();
 $twLocal  = dirname(__DIR__) . '/assets/js/tailwindcss.js';
 $twSource = file_exists($twLocal) ? asset('js/tailwindcss.js') : 'https://cdn.tailwindcss.com';
 
-// Logo: temporal si aún no se entrega el archivo real
-$logoPath = dirname(__DIR__) . '/assets/img/logo.svg';
-$logoUrl  = file_exists($logoPath) ? asset('img/logo.svg') : asset('img/logo-placeholder.svg');
+// Logo real (adaptado a la paleta del sitio); si no existe, placeholder
+$logoFile = dirname(__DIR__) . '/assets/img/logo.png';
+$logoUrl  = file_exists($logoFile) ? asset('img/logo.png') : asset('img/logo-placeholder.svg');
 
 $navItems = [
     'home'     => ['url' => BASE_URL . '/index.php',     'label' => t('nav_home')],
@@ -132,7 +132,7 @@ $langUrl = (function () {
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
         <!-- Logo -->
         <a href="<?= BASE_URL ?>/index.php" class="flex items-center gap-2 shrink-0" aria-label="<?= e(OPTICA_NAME) ?>">
-            <img src="<?= e($logoUrl) ?>" alt="<?= e(OPTICA_NAME) ?>" class="h-10 sm:h-12 w-auto">
+            <img src="<?= e($logoUrl) ?>" alt="<?= e(OPTICA_NAME) ?>" class="h-9 sm:h-11 w-auto">
         </a>
 
         <!-- Menú de escritorio -->

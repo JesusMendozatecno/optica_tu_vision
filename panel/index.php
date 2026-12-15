@@ -1,9 +1,115 @@
 <?php
 /**
- * Óptica Tu Visión — Panel: Dashboard con estadísticas
+ * Óptica Tu Visión — Panel: inicio de clientes + Dashboard de estadísticas (staff)
  */
 
 require_once __DIR__ . '/includes/layout.php';
+panel_require_login();
+
+// ======================================================================
+// PANEL DE INICIO DEL CLIENTE — bienvenida, galería de la tienda y accesos
+// ======================================================================
+if (is_client()) {
+    $user = current_user();
+    panel_header('Mi inicio', 'inicio');
+
+    $gallery = [
+        ['img' => 'recepcion.jpg',    'key' => 'gallery_reception'],
+        ['img' => 'sala.jpg',         'key' => 'gallery_showroom'],
+        ['img' => 'cabina.jpg',       'key' => 'gallery_exam'],
+        ['img' => 'optometrista.jpg', 'key' => 'gallery_optometrist'],
+    ];
+    ?>
+
+    <!-- ===== Bienvenida ===== -->
+    <div class="rounded-3xl text-white p-6 sm:p-8 mb-6 relative overflow-hidden" style="background:linear-gradient(135deg,#1E3A5F 0%,#2E5E9E 100%)">
+        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full" style="background:rgba(201,162,39,.25)"></div>
+        <p class="text-sm uppercase tracking-wider" style="color:rgba(201,162,39,.95)">Panel del cliente</p>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold mt-1 relative">👋 Hola, <?= e($user['name'] ?? 'cliente') ?></h2>
+        <p class="mt-2 max-w-2xl relative" style="color:rgba(255,255,255,.85)">
+            Gracias por registrar tu cuenta en Óptica Tu Visión. Aquí encuentras las fotos de nuestra tienda,
+            tus descuentos y todo para ahorrar en tus lentes.
+        </p>
+        <div class="flex flex-wrap gap-3 mt-5 relative">
+            <a href="<?= BASE_URL ?>/descuentos.php" class="bg-gold text-white font-semibold px-6 py-3 rounded-xl hover:bg-golddark transition shadow-lg">
+                🎟️ Mis descuentos
+            </a>
+            <a href="<?= BASE_URL ?>/catalogo.php" class="bg-white text-navy font-semibold px-6 py-3 rounded-xl hover:bg-nude transition shadow-lg">
+                🛍️ Ver catálogo
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== Galería de la tienda (publicidad) ===== -->
+    <div class="bg-white rounded-2xl shadow-sm border border-nude p-5 sm:p-6 mb-6">
+        <h2 class="font-display text-lg sm:text-xl font-bold text-navy">🏪 <?= t('gallery_title') ?></h2>
+        <div class="gold-rule mt-2 mb-1"></div>
+        <p class="text-sm" style="color:rgba(30,58,95,.6)"><?= t('gallery_sub') ?></p>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-5">
+            <?php foreach ($gallery as $g): ?>
+                <figure class="group">
+                    <div class="rounded-2xl overflow-hidden shadow-md" style="background:#F5EDE4">
+                        <img src="<?= asset('img/store/' . $g['img']) ?>"
+                             alt="<?= e(t($g['key'])) ?> — <?= e(OPTICA_NAME) ?>"
+                             loading="lazy"
+                             class="w-full h-32 sm:h-44 object-cover group-hover:scale-105 transition-transform duration-500">
+                    </div>
+                    <figcaption class="text-center text-navy font-semibold text-xs mt-2">
+                        <?= e(t($g['key'])) ?>
+                    </figcaption>
+                </figure>
+            <?php endforeach; ?>
+        </div>
+    </div>
+
+    <!-- ===== Tarjetas informativas ===== -->
+    <div class="grid sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-nude p-5">
+            <div class="text-2xl">🎟️</div>
+            <h3 class="font-display font-bold text-navy mt-2">Tu descuento al registrarte</h3>
+            <p class="text-sm mt-1" style="color:rgba(30,58,95,.65)">
+                Con tu cuenta activa ves los cupones en <strong>Mis descuentos</strong>. El mejor descuento
+                se aplica solo, sin acumularse.
+            </p>
+            <a href="<?= BASE_URL ?>/descuentos.php" class="inline-block mt-3 text-sm font-semibold text-golddark hover:underline">
+                Ver mis cupones →
+            </a>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-nude p-5">
+            <div class="text-2xl">⭐</div>
+            <h3 class="font-display font-bold text-navy mt-2">Reseñas con estrellas</h3>
+            <p class="text-sm mt-1" style="color:rgba(30,58,95,.65)">
+                ¿Ya compraste? Valida tu compra y califica el producto con estrellas para
+                ayudar a otros clientes.
+            </p>
+            <a href="<?= BASE_URL ?>/catalogo.php" class="inline-block mt-3 text-sm font-semibold text-golddark hover:underline">
+                Calificar productos →
+            </a>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-nude p-5">
+            <div class="text-2xl">💬</div>
+            <h3 class="font-display font-bold text-navy mt-2">Consulta por WhatsApp</h3>
+            <p class="text-sm mt-1" style="color:rgba(30,58,95,.65)">
+                Te asesoramos sobre lentes, promociones y el mejor precio para ti.
+                ¡Respuesta rápida!
+            </p>
+            <a href="<?= e(whatsapp_link()) ?>" target="_blank" rel="noopener" class="inline-block mt-3 text-sm font-semibold text-golddark hover:underline">
+                Escribir ahora →
+            </a>
+        </div>
+    </div>
+
+    <?php
+    panel_footer();
+    exit;
+}
+
+// ======================================================================
+// DASHBOARD DE ESTADÍSTICAS (staff)
+// ======================================================================
 panel_require_staff();
 
 // --- Estadísticas (clave service_role tras validar sesión) ---

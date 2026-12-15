@@ -1,7 +1,7 @@
 <?php
 /**
  * Óptica Tu Visión — Generador de QR (solo staff)
- * Genera el QR que apunta a la página de REGISTRO (flujo QR → Registro → Home).
+ * Genera el QR que apunta a la PÁGINA DE INICIO (flujo QR → Inicio → Registro → descuento).
  */
 
 require_once __DIR__ . '/includes/bootstrap.php';
@@ -14,7 +14,7 @@ if (!has_role('empleado', 'superadmin')) {
     redirect(BASE_URL . '/index.php');
 }
 
-$defaultUrl = SITE_URL . '/registro.php';
+$defaultUrl = SITE_URL . '/index.php';
 
 $pageTitle  = 'Generar QR · ' . OPTICA_NAME;
 $activePage = '';
@@ -28,8 +28,8 @@ include __DIR__ . '/includes/header.php';
         <h1 class="font-display text-2xl sm:text-3xl font-bold text-navy">🔲 Generador de QR</h1>
         <div class="gold-rule mt-3 mx-auto"></div>
         <p class="text-navy/60 text-sm mt-3">
-            Imprime este QR en la óptica: el cliente lo escanea, se <strong>registra</strong> y llega a la
-            <strong>página principal</strong>.
+            Imprime este QR en la óptica: el cliente lo escanea, llega al <strong>inicio</strong>,
+            se <strong>registra</strong> y recibe su <strong>descuento</strong>.
         </p>
     </div>
 
@@ -67,9 +67,9 @@ include __DIR__ . '/includes/header.php';
                 <p class="text-xs font-semibold text-navy mb-2">Atajos rápidos:</p>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" class="qr-shortcut text-xs font-semibold px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-nudelight transition"
-                            data-url="<?= e(SITE_URL . '/registro.php') ?>">🎫 Registro (recomendado)</button>
+                            data-url="<?= e(SITE_URL . '/index.php') ?>">🏠 Inicio (recomendado)</button>
                     <button type="button" class="qr-shortcut text-xs font-semibold px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-nudelight transition"
-                            data-url="<?= e(SITE_URL . '/index.php') ?>">🏠 Inicio</button>
+                            data-url="<?= e(SITE_URL . '/registro.php') ?>">🎫 Registro</button>
                     <button type="button" class="qr-shortcut text-xs font-semibold px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-nudelight transition"
                             data-url="<?= e(SITE_URL . '/catalogo.php') ?>">🛍️ Catálogo</button>
                     <button type="button" class="qr-shortcut text-xs font-semibold px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-nudelight transition"
@@ -89,7 +89,7 @@ include __DIR__ . '/includes/header.php';
 
             <div class="mt-4 print:block hidden" style="font-family:'Playfair Display',serif">
                 <p class="text-lg font-bold text-navy">Óptica Tu Visión 👓</p>
-                <p class="text-sm" style="color:#C9A227">Escanea · Regístrate · Ahorra</p>
+                <p class="text-sm" style="color:#C9A227">Escanea · Regístrate · Recibe tu descuento</p>
             </div>
         </div>
     </div>

@@ -1,7 +1,7 @@
 <?php
 /**
  * Óptica Tu Visión — Registro (destino del QR)
- * Flujo: QR → /registro.php → /index.php
+ * Flujo: QR → /index.php (inicio) → /registro.php → /index.php con descuento de bienvenida
  */
 
 require_once __DIR__ . '/includes/bootstrap.php';
