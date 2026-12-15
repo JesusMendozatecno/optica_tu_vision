@@ -133,6 +133,17 @@ return [
     'reg_check_email'    => 'Revisa tu correo para confirmar tu cuenta y luego inicia sesión.',
     'recover_sent'       => 'Si el correo existe, recibirás un enlace para recuperar tu contraseña.',
 
+    // Detalle de producto / catálogo
+    'related_title'   => 'También te puede gustar',
+    'review_success'  => '¡Gracias por tu calificación!',
+    'apply'           => 'Aplicar',
+    'prev'            => 'Anterior',
+    'next'            => 'Siguiente',
+    'results'         => 'productos encontrados',
+    'details'         => 'Detalles del producto',
+    'see_all_reviews' => 'Ver reseñas',
+    'your_review'     => 'Tu reseña',
+
     // Footer
     'footer_about'    => 'Promoción, descuentos y reseñas de productos ópticos.',
     'footer_quick'    => 'Enlaces rápidos',

@@ -133,6 +133,17 @@ return [
     'reg_check_email'    => 'Check your email to confirm your account, then log in.',
     'recover_sent'       => 'If the email exists, you will receive a link to recover your password.',
 
+    // Product detail / catalog
+    'related_title'   => 'You may also like',
+    'review_success'  => 'Thanks for your rating!',
+    'apply'           => 'Apply',
+    'prev'            => 'Previous',
+    'next'            => 'Next',
+    'results'         => 'products found',
+    'details'         => 'Product details',
+    'see_all_reviews' => 'See reviews',
+    'your_review'     => 'Your review',
+
     // Footer
     'footer_about'    => 'Promotions, discounts and reviews of optical products.',
     'footer_quick'    => 'Quick links',
