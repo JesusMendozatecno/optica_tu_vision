@@ -107,9 +107,9 @@ optica tu vision/
 | Fase | Descripción | Estado |
 |------|-------------|--------|
 | 0 | Especificación (SPEC.md) | ✅ |
-| 1 | Estructura + Git + README | 🔄 |
-| 2 | Esquema Supabase | ⬜ |
-| 3 | Diseño base + i18n | ⬜ |
+| 1 | Estructura + Git + README | ✅ |
+| 2 | Esquema Supabase (schema/rls/seed + guías) | ✅ |
+| 3 | Diseño base + i18n | 🔄 |
 | 4 | Registro/Login | ⬜ |
 | 5 | Página principal | ⬜ |
 | 6 | Catálogo + producto | ⬜ |
