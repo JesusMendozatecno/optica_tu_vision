@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Prueba responsive — Óptica Tu Visión</title>
+<style>
+  body { font-family: sans-serif; background:#333; color:#fff; margin:0; padding:16px; }
+  h1 { font-size:18px; }
+  .row { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .frame-wrap { text-align:center; }
+  iframe { border:3px solid #C9A227; border-radius:8px; background:#fff; }
+  .f375 { width:375px; height:1400px; }
+  .f768 { width:768px; height:1400px; }
+  p { font-size:13px; }
+</style>
+</head>
+<body>
+  <h1>Prueba de auto-ajuste responsive (abrir en el navegador)</h1>
+  <p>Abre este archivo desde: http://localhost/proyecto%20francis/optica%20tu%20vision/docs/responsive-test.html</p>
+  <div class="row">
+    <div class="frame-wrap">
+      <p>📱 Celular — 375px</p>
+      <iframe class="f375" src="../index.php"></iframe>
+    </div>
+    <div class="frame-wrap">
+      <p>📋 Tablet — 768px</p>
+      <iframe class="f768" src="../index.php"></iframe>
+    </div>
+  </div>
+</body>
+</html>
