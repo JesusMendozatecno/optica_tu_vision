@@ -187,6 +187,15 @@ return [
     'value4'           => 'Experiencia',
     'value4_d'         => 'Años de experiencia asesorando a nuestros clientes.',
 
+    // Galería de la tienda (publicidad)
+    'gallery_title'      => 'Conoce nuestra óptica',
+    'gallery_sub'        => 'Así es Óptica Tu Visión por dentro: instalaciones reales para atenderte con confianza.',
+    'gallery_reception'  => 'Nuestra recepción',
+    'gallery_showroom'   => 'Sala de exhibición',
+    'gallery_exam'       => 'Cabina de examen',
+    'gallery_optometrist'=> 'Equipo de optometría',
+    'gallery_visit'      => 'Visítanos',
+
     // Footer
     'footer_about'    => 'Promoción, descuentos y reseñas de productos ópticos.',
     'footer_quick'    => 'Enlaces rápidos',

@@ -76,6 +76,36 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<!-- ===== Galería de la tienda (publicidad) ===== -->
+<section class="max-w-7xl mx-auto px-4 py-10 sm:py-14">
+    <h2 class="font-display text-xl sm:text-2xl font-bold text-navy text-center">📸 <?= t('gallery_title') ?></h2>
+    <div class="gold-rule mt-3 mx-auto"></div>
+    <p class="text-center text-navy/60 mt-4 max-w-2xl mx-auto text-sm"><?= t('gallery_sub') ?></p>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-8">
+        <?php
+        $gallery = [
+            ['img' => 'recepcion.jpg',    'key' => 'gallery_reception'],
+            ['img' => 'sala.jpg',         'key' => 'gallery_showroom'],
+            ['img' => 'cabina.jpg',       'key' => 'gallery_exam'],
+            ['img' => 'optometrista.jpg', 'key' => 'gallery_optometrist'],
+        ];
+        foreach ($gallery as $g): ?>
+            <figure class="group">
+                <div class="rounded-2xl overflow-hidden shadow-lg" style="background:#F5EDE4">
+                    <img src="<?= asset('img/store/' . $g['img']) ?>"
+                         alt="<?= e(t($g['key'])) ?> — <?= e(OPTICA_NAME) ?>"
+                         loading="lazy"
+                         class="w-full h-40 sm:h-56 object-cover group-hover:scale-105 transition-transform duration-500">
+                </div>
+                <figcaption class="text-center text-navy font-semibold text-xs sm:text-sm mt-3">
+                    <?= e(t($g['key'])) ?>
+                </figcaption>
+            </figure>
+        <?php endforeach; ?>
+    </div>
+</section>
+
 <!-- Datos de la óptica -->
 <section class="max-w-7xl mx-auto px-4 py-10 sm:py-14">
     <div class="rounded-3xl overflow-hidden shadow-xl grid md:grid-cols-2">
@@ -101,9 +131,15 @@ include __DIR__ . '/includes/header.php';
             </div>
         </div>
 
-        <!-- Imagen decorativa -->
-        <div class="hidden md:flex items-center justify-center p-10" style="background:#F5EDE4">
-            <img src="<?= asset('img/products/graduados.svg') ?>" alt="" class="w-full max-w-sm rounded-2xl">
+        <!-- Imagen de la tienda -->
+        <div class="hidden md:flex items-center justify-center p-8" style="background:#F5EDE4">
+            <figure class="w-full max-w-sm">
+                <img src="<?= asset('img/store/recepcion.jpg') ?>"
+                     alt="<?= e(t('gallery_reception')) ?> — <?= e(OPTICA_NAME) ?>"
+                     loading="lazy"
+                     class="w-full rounded-2xl shadow-lg object-cover">
+                <figcaption class="text-center text-navy/70 text-xs mt-3">📸 <?= e(t('gallery_reception')) ?></figcaption>
+            </figure>
         </div>
     </div>
 </section>

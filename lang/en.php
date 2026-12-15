@@ -187,6 +187,15 @@ return [
     'value4'           => 'Experience',
     'value4_d'         => 'Years of experience advising our customers.',
 
+    // Store gallery (advertising)
+    'gallery_title'      => 'Meet our optical store',
+    'gallery_sub'        => 'This is what Óptica Tu Visión looks like inside: real facilities to serve you with confidence.',
+    'gallery_reception'  => 'Our reception',
+    'gallery_showroom'   => 'Showroom',
+    'gallery_exam'       => 'Exam room',
+    'gallery_optometrist'=> 'Optometry team',
+    'gallery_visit'      => 'Visit us',
+
     // Footer
     'footer_about'    => 'Promotions, discounts and reviews of optical products.',
     'footer_quick'    => 'Quick links',

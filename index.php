@@ -169,6 +169,45 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<!-- ===== Galería de la tienda (publicidad) ===== -->
+<section class="bg-white border-t border-b" style="border-color:#E8D5C4">
+    <div class="max-w-7xl mx-auto px-4 py-12 sm:py-16">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy text-center">🏪 <?= t('gallery_title') ?></h2>
+        <div class="gold-rule mt-3 mx-auto"></div>
+        <p class="text-center text-navy/60 mt-4 max-w-2xl mx-auto text-sm sm:text-base"><?= t('gallery_sub') ?></p>
+
+        <!-- Grid publicitario: 2 cols móvil → 4 cols escritorio -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-8">
+            <?php
+            $gallery = [
+                ['img' => 'recepcion.jpg',    'key' => 'gallery_reception'],
+                ['img' => 'sala.jpg',         'key' => 'gallery_showroom'],
+                ['img' => 'cabina.jpg',       'key' => 'gallery_exam'],
+                ['img' => 'optometrista.jpg', 'key' => 'gallery_optometrist'],
+            ];
+            foreach ($gallery as $g): ?>
+                <figure class="relative rounded-2xl overflow-hidden shadow-lg group" style="background:#F5EDE4">
+                    <img src="<?= asset('img/store/' . $g['img']) ?>"
+                         alt="<?= e(t($g['key'])) ?> — <?= e(OPTICA_NAME) ?>"
+                         loading="lazy"
+                         class="w-full h-40 sm:h-52 object-cover group-hover:scale-105 transition-transform duration-500">
+                    <figcaption class="absolute inset-x-0 bottom-0 p-3 text-white text-xs sm:text-sm font-semibold"
+                                style="background:linear-gradient(transparent,rgba(30,58,95,.88))">
+                        <?= e(t($g['key'])) ?>
+                    </figcaption>
+                </figure>
+            <?php endforeach; ?>
+        </div>
+
+        <div class="text-center mt-8">
+            <a href="<?= BASE_URL ?>/nosotros.php"
+               class="inline-block border-2 border-gold text-golddark font-semibold px-7 py-3 rounded-xl hover:bg-gold hover:text-white transition">
+                📸 <?= t('gallery_visit') ?> →
+            </a>
+        </div>
+    </div>
+</section>
+
 <!-- ===== CTA WhatsApp ===== -->
 <section class="max-w-7xl mx-auto px-4 pb-14">
     <div class="rounded-3xl text-white text-center px-6 py-10 sm:py-12 shadow-xl relative overflow-hidden" style="background:linear-gradient(135deg,#C9A227,#A8861E)">

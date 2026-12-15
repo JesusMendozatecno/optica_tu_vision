@@ -155,6 +155,12 @@ include __DIR__ . '/includes/header.php';
                 <h3 class="font-display text-lg font-bold text-navy">📍 <?= t('contact_info') ?></h3>
                 <div class="gold-rule mt-2 mb-4"></div>
 
+                <!-- Foto de la tienda (publicidad) -->
+                <img src="<?= asset('img/store/recepcion.jpg') ?>"
+                     alt="<?= e(t('gallery_reception')) ?> — <?= e(OPTICA_NAME) ?>"
+                     loading="lazy"
+                     class="w-full h-36 object-cover rounded-xl border border-nude mb-4">
+
                 <ul class="space-y-4 text-sm">
                     <li class="flex items-start gap-3">
                         <span class="text-xl">📍</span>
