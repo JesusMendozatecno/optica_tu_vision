@@ -1,0 +1,164 @@
+<?php
+/**
+ * Óptica Tu Visión — Cliente de la API REST de Supabase (vía cURL)
+ *
+ * Reglas de seguridad:
+ *  - La clave ANON va solo en el servidor (este archivo), jamás en el HTML.
+ *  - La clave SERVICE_ROLE se usa solo en endpoints del panel (/api/admin).
+ *  - El navegador nunca habla directo con Supabase: siempre pasa por PHP.
+ */
+
+require_once __DIR__ . '/config.php';
+
+/**
+ * Petición genérica a Supabase (PostgREST o Auth).
+ *
+ * @param string $method   GET | POST | PATCH | DELETE | PUT
+ * @param string $path     Ej: 'rest/v1/products' o 'auth/v1/token'
+ * @param array  $body     Cuerpo JSON (opcional)
+ * @param array  $query    Parámetros de URL (opcional)
+ * @param bool   $service  Usar clave service_role (solo panel/admin)
+ * @param string $authToken Token de acceso del usuario (opcional)
+ */
+function supabase_request(
+    string $method,
+    string $path,
+    ?array $body = null,
+    array $query = [],
+    bool $service = false,
+    ?string $authToken = null
+): array {
+    if (SUPABASE_URL === '') {
+        return ['ok' => false, 'status' => 0, 'data' => null, 'error' => 'SUPABASE_URL no configurada (falta .env)'];
+    }
+
+    $url = rtrim(SUPABASE_URL, '/') . '/' . ltrim($path, '/');
+    if ($query) {
+        $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query($query);
+    }
+
+    $apiKey = $service ? SUPABASE_SERVICE_KEY : SUPABASE_ANON_KEY;
+    $bearer = $service ? SUPABASE_SERVICE_KEY : ($authToken ?: SUPABASE_ANON_KEY);
+
+    $headers = [
+        'apikey: ' . $apiKey,
+        'Authorization: Bearer ' . $bearer,
+        'Content-Type: application/json',
+        'Accept: application/json',
+    ];
+    if (in_array($method, ['POST', 'PATCH', 'PUT'], true)) {
+        $headers[] = 'Prefer: return=representation';
+    }
+
+    $ch = curl_init();
+    curl_setopt_array($ch, [
+        CURLOPT_URL            => $url,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 20,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_CUSTOMREQUEST  => strtoupper($method),
+        CURLOPT_HTTPHEADER     => $headers,
+        CURLOPT_SSL_VERIFYPEER => true,
+    ]);
+    if ($body !== null) {
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_UNICODE));
+    }
+
+    $response = curl_exec($ch);
+    $status   = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlErr  = curl_error($ch);
+    curl_close($ch);
+
+    if ($response === false) {
+        return ['ok' => false, 'status' => 0, 'data' => null, 'error' => 'Error de red: ' . $curlErr];
+    }
+
+    $decoded = json_decode($response, true);
+    $ok = $status >= 200 && $status < 300;
+
+    $error = null;
+    if (!$ok) {
+        // Supabase devuelve { "message": ..., "code": ..., "details": ... }
+        $error = $decoded['message'] ?? $decoded['error_description'] ?? $decoded['error'] ?? ('HTTP ' . $status);
+        if (is_array($error)) {
+            $error = json_encode($error, JSON_UNESCAPED_UNICODE);
+        }
+    }
+
+    return ['ok' => $ok, 'status' => $status, 'data' => $decoded, 'error' => $error];
+}
+
+/**
+ * Atajo: GET con retorno de datos.
+ */
+function supabase_get(string $path, array $query = [], bool $service = false, ?string $token = null): array
+{
+    return supabase_request('GET', $path, null, $query, $service, $token);
+}
+
+/**
+ * Atajo: POST con retorno de datos.
+ */
+function supabase_post(string $path, array $body, bool $service = false, ?string $token = null): array
+{
+    return supabase_request('POST', $path, $body, [], $service, $token);
+}
+
+// ---------------------------------------------------------------
+// AUTH (Supabase Auth)
+// ---------------------------------------------------------------
+
+/**
+ * Registrar un nuevo usuario. Devuelve ['ok','user','session','error'].
+ */
+function auth_signup(string $email, string $password, array $metadata = []): array
+{
+    $res = supabase_post('auth/v1/signup', [
+        'email'    => $email,
+        'password' => $password,
+        'data'     => $metadata,
+    ]);
+    return [
+        'ok'      => $res['ok'],
+        'user'    => $res['data']['user'] ?? null,
+        'session' => $res['data']['session'] ?? null,
+        'error'   => $res['error'],
+    ];
+}
+
+/**
+ * Iniciar sesión (grant_type=password). Devuelve access_token y user.
+ */
+function auth_login(string $email, string $password): array
+{
+    $res = supabase_request('POST', 'auth/v1/token?grant_type=password', [
+        'email'    => $email,
+        'password' => $password,
+    ]);
+    return [
+        'ok'      => $res['ok'],
+        'session' => $res['data'] ?? null,   // access_token, refresh_token, user
+        'error'   => $res['error'],
+    ];
+}
+
+/**
+ * Obtener usuario actual a partir de su access_token.
+ */
+function auth_user(string $accessToken): array
+{
+    $res = supabase_get('auth/v1/user', [], false, $accessToken);
+    return ['ok' => $res['ok'], 'user' => $res['data'], 'error' => $res['error']];
+}
+
+/**
+ * Recuperar contraseña: envía email de reseteo desde Supabase Auth.
+ */
+function auth_recover(string $email, string $redirectTo): array
+{
+    $res = supabase_post('auth/v1/recover', [
+        'email'     => $email,
+        'redirect_to' => $redirectTo,
+    ]);
+    return ['ok' => $res['ok'], 'error' => $res['error']];
+}

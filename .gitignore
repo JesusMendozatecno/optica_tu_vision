@@ -1,0 +1,38 @@
+# ============================================
+# Óptica Tu Visión — .gitignore
+# ============================================
+
+# --- Variables de entorno (NUNCA subir claves reales) ---
+.env
+.env.local
+.env.production
+*.env
+!.env.example
+
+# --- Sistema ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Dependencias / vendor ---
+/vendor/
+node_modules/
+npm-debug.log*
+
+# --- Editores ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Backups de base de datos ---
+*.sql.gz
+database/backups/
+
+# --- Archivos del usuario (logo real, fotos de productos) ---
+/assets/img/user/*
+!/assets/img/user/.gitkeep

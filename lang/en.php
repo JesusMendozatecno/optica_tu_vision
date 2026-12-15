@@ -1,0 +1,136 @@
+<?php
+/**
+ * Óptica Tu Visión — Texts in ENGLISH
+ */
+
+return [
+    // Navigation
+    'nav_home'      => 'Home',
+    'nav_catalog'   => 'Catalog',
+    'nav_discounts' => 'My discounts',
+    'nav_contact'   => 'Contact',
+    'nav_about'     => 'About us',
+
+    // Accounts
+    'btn_login'     => 'Log in',
+    'btn_register'  => 'Sign up',
+    'btn_logout'    => 'Log out',
+    'btn_panel'     => 'Dashboard',
+    'btn_account'   => 'My account',
+
+    // Language
+    'lang_label'    => 'Language',
+
+    // Home / advertising
+    'hero_eyebrow'    => 'Real promotions and discounts',
+    'hero_title'      => 'Your vision deserves to look good',
+    'hero_subtitle'   => 'Scan, sign up and discover the best discounts on prescription glasses, sunglasses, contacts and accessories.',
+    'btn_see_promo'   => 'See promotions',
+    'btn_whatsapp'    => 'Ask via WhatsApp',
+    'featured_title'  => 'Featured products',
+    'featured_all'    => 'See full catalog',
+    'categories_title'=> 'Categories',
+    'promos_title'    => 'Current promotions',
+    'benefits_title'  => 'Why Óptica Tu Visión?',
+    'benefit_1'       => 'Real discounts',
+    'benefit_1_d'     => 'Coupons, promotions and prices with guaranteed savings.',
+    'benefit_2'       => 'Personal attention',
+    'benefit_2_d'     => 'We advise you via WhatsApp anywhere in the country.',
+    'benefit_3'       => 'Guaranteed quality',
+    'benefit_3_d'     => 'Recognized brands and lenses with warranty.',
+    'benefit_4'       => 'Verified reviews',
+    'benefit_4_d'     => 'Real opinions from our customers with stars.',
+
+    // Product
+    'from_price'      => 'From',
+    'save'            => 'Save',
+    'view_product'    => 'View product',
+    'in_stock'        => 'In stock',
+    'out_stock'       => 'Out of stock',
+    'reviews_count'   => 'reviews',
+    'rating_of'       => 'out of 5',
+
+    // Catalog
+    'search_placeholder' => 'Search by name or brand...',
+    'filter_category'    => 'Category',
+    'filter_price'       => 'Price range',
+    'filter_discount'    => 'On sale only',
+    'order'              => 'Sort by',
+    'order_featured'     => 'Featured',
+    'order_price_asc'    => 'Price: low to high',
+    'order_price_desc'   => 'Price: high to low',
+    'order_newest'       => 'Newest',
+    'order_rating'       => 'Top rated',
+    'all'                => 'All',
+    'no_results'         => 'No products found.',
+    'clear_filters'      => 'Clear filters',
+
+    // Reviews
+    'your_rating'     => 'Your rating',
+    'write_review'    => 'Rate this product',
+    'already_reviewed'=> 'You already rated this product.',
+    'login_to_review' => 'Log in to rate.',
+    'no_reviews'      => 'No reviews yet. Be the first to rate!',
+    'reviews_title'   => 'Reviews',
+
+    // Discounts
+    'my_discounts'    => 'My discounts',
+    'my_coupons'      => 'My coupons',
+    'my_points'       => 'My points',
+    'copy_code'       => 'Copy code',
+    'copied'          => 'Copied!',
+    'valid_until'     => 'Valid until',
+    'no_coupons'      => 'You have no coupons yet.',
+    'points_pending'  => 'Coming soon: earn points with your purchases.',
+
+    // WhatsApp / contact
+    'wa_default'      => 'Hello, I am interested in your products and discounts.',
+    'wa_product'      => 'Hello, I am interested in this product:',
+    'contact_title'   => 'Contact',
+    'contact_name'    => 'Name',
+    'contact_email'   => 'Email',
+    'contact_phone'   => 'Phone',
+    'contact_message' => 'Message',
+    'send'            => 'Send message',
+    'sent_ok'         => 'Message sent! We will reply soon.',
+    'address'         => 'Address',
+    'hours'           => 'Hours',
+    'phone'           => 'Phone',
+
+    // Register / login
+    'reg_fullname'    => 'Full name',
+    'reg_email'       => 'Email',
+    'reg_phone'       => 'Phone',
+    'reg_password'    => 'Password',
+    'reg_confirm'     => 'Confirm password',
+    'reg_terms'       => 'I accept the privacy policies',
+    'reg_submit'      => 'Create my account',
+    'reg_have_account'=> 'Already have an account?',
+    'reg_no_account'  => "Don't have an account?",
+    'login_title'     => 'Log in',
+    'login_submit'    => 'Enter',
+    'forgot'          => 'Forgot my password',
+    'recover_title'   => 'Recover password',
+    'recover_send'    => 'Send recovery link',
+
+    // Common errors
+    'err_required'    => 'All fields are required.',
+    'err_email'       => 'Enter a valid email.',
+    'err_password'    => 'Password must be at least 6 characters.',
+    'err_match'       => 'Passwords do not match.',
+    'err_generic'     => 'Something went wrong. Try again.',
+
+    // Footer
+    'footer_about'    => 'Promotions, discounts and reviews of optical products.',
+    'footer_quick'    => 'Quick links',
+    'footer_contact'  => 'Contact',
+    'footer_legal'    => 'Legal',
+    'privacy'         => 'Privacy policies',
+    'rights'          => 'All rights reserved.',
+    'follow_us'       => 'Follow us',
+
+    // 404
+    '404_title'       => 'Page not found',
+    '404_text'        => 'The page you are looking for does not exist or was moved.',
+    '404_home'        => 'Back to home',
+];
