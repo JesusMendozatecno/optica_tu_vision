@@ -1,0 +1,15 @@
+# ============================================
+# Óptica Tu Visión — Apache / XAMPP
+# ============================================
+
+# Sin listado de directorios (seguridad)
+Options -Indexes
+
+# --- Rewrites: rutas estándar de SEO ---
+RewriteEngine On
+
+# /robots.txt  →  robots.php (dinámico con SITE_URL)
+RewriteRule ^robots\.txt$ robots.php [L,QSA]
+
+# /sitemap.xml → sitemap.php (dinámico con productos de la BD)
+RewriteRule ^sitemap\.xml$ sitemap.php [L,QSA]

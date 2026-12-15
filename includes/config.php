@@ -51,7 +51,7 @@ define('SUPABASE_ANON_KEY',  env('SUPABASE_ANON_KEY', ''));
 define('SUPABASE_SERVICE_KEY', env('SUPABASE_SERVICE_KEY', ''));
 
 // --- Sitio y datos de la óptica (placeholders configurables en .env) ---
-define('SITE_URL',          env('SITE_URL', 'http://localhost/optica%20tu%20vision'));
+define('SITE_URL',          env('SITE_URL', 'http://localhost/proyecto%20francis/optica%20tu%20vision'));
 define('OPTICA_NAME',       env('OPTICA_NAME', 'Óptica Tu Visión'));
 define('OPTICA_WHATSAPP',   env('OPTICA_WHATSAPP', '573000000000')); // formato internacional sin +
 define('OPTICA_PHONE',      env('OPTICA_PHONE', '+57 300 000 0000'));

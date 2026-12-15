@@ -51,6 +51,33 @@ $langUrl = (function () {
     <meta property="og:url" content="<?= SITE_URL ?>/">
     <meta name="twitter:card" content="summary_large_image">
 
+    <!-- URL canónica (SEO) -->
+    <link rel="canonical" href="<?= SITE_URL . e(strtok($_SERVER['REQUEST_URI'] ?? '/', '?')) ?>">
+
+    <!-- Datos estructurados: negocio local (SEO / Google) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Optician",
+      "name": <?= json_encode(OPTICA_NAME, JSON_UNESCAPED_UNICODE) ?>,
+      "url": <?= json_encode(SITE_URL) ?>,
+      "image": <?= json_encode(asset('img/og-cover.svg')) ?>,
+      "telephone": <?= json_encode(OPTICA_PHONE, JSON_UNESCAPED_UNICODE) ?>,
+      "email": <?= json_encode(OPTICA_EMAIL) ?>,
+      "priceRange": "$$",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": <?= json_encode(OPTICA_ADDRESS, JSON_UNESCAPED_UNICODE) ?>,
+        "addressCountry": "CO"
+      },
+      "openingHours": <?= json_encode(OPTICA_HOURS, JSON_UNESCAPED_UNICODE) ?>,
+      "sameAs": [
+        <?= json_encode(OPTICA_INSTAGRAM) ?>,
+        <?= json_encode(OPTICA_FACEBOOK) ?>
+      ]
+    }
+    </script>
+
     <link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
 
     <!-- Tipografías: Playfair Display (títulos) + Montserrat (texto) -->

@@ -117,8 +117,8 @@ optica tu vision/
 | 8 | Módulo de descuentos superadmin | ✅ |
 | 9 | Panel admin | ✅ |
 | 10 | QR + contacto + extras | ✅ |
-| 11 | SEO completo | ⬜ |
-| 12 | Pruebas y despliegue | ⬜ |
+| 11 | SEO completo | ✅ |
+| 12 | Pruebas y despliegue | ✅ (checklist + guía en docs/) |
 
 ---
 
