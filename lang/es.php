@@ -119,6 +119,19 @@ return [
     'err_password'    => 'La contraseña debe tener al menos 6 caracteres.',
     'err_match'       => 'Las contraseñas no coinciden.',
     'err_generic'     => 'Ocurrió un error. Inténtalo de nuevo.',
+    'err_email_taken' => 'Este correo ya está registrado.',
+    'err_terms'       => 'Debes aceptar las políticas de privacidad.',
+    'err_phone'       => 'Ingresa un teléfono válido (mínimo 7 dígitos).',
+    'err_credentials' => 'Correo o contraseña incorrectos.',
+    'err_too_many'    => 'Demasiados intentos. Espera un minuto.',
+    'err_not_config'  => 'Falta configurar Supabase. Copia .env.example a .env y sigue docs/setup-supabase.md',
+
+    // Éxito
+    'success_registered' => '¡Cuenta creada con éxito! Bienvenido a Óptica Tu Visión.',
+    'success_login'      => 'Sesión iniciada correctamente.',
+    'success_logout'     => 'Sesión cerrada.',
+    'reg_check_email'    => 'Revisa tu correo para confirmar tu cuenta y luego inicia sesión.',
+    'recover_sent'       => 'Si el correo existe, recibirás un enlace para recuperar tu contraseña.',
 
     // Footer
     'footer_about'    => 'Promoción, descuentos y reseñas de productos ópticos.',

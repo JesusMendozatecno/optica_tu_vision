@@ -119,6 +119,19 @@ return [
     'err_password'    => 'Password must be at least 6 characters.',
     'err_match'       => 'Passwords do not match.',
     'err_generic'     => 'Something went wrong. Try again.',
+    'err_email_taken' => 'This email is already registered.',
+    'err_terms'       => 'You must accept the privacy policies.',
+    'err_phone'       => 'Enter a valid phone (at least 7 digits).',
+    'err_credentials' => 'Invalid email or password.',
+    'err_too_many'    => 'Too many attempts. Wait a minute.',
+    'err_not_config'  => 'Supabase not configured. Copy .env.example to .env and follow docs/setup-supabase.md',
+
+    // Success
+    'success_registered' => 'Account created successfully! Welcome to Óptica Tu Visión.',
+    'success_login'      => 'Logged in successfully.',
+    'success_logout'     => 'Logged out.',
+    'reg_check_email'    => 'Check your email to confirm your account, then log in.',
+    'recover_sent'       => 'If the email exists, you will receive a link to recover your password.',
 
     // Footer
     'footer_about'    => 'Promotions, discounts and reviews of optical products.',

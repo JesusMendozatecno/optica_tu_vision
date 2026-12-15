@@ -162,3 +162,40 @@ function auth_recover(string $email, string $redirectTo): array
     ]);
     return ['ok' => $res['ok'], 'error' => $res['error']];
 }
+
+/**
+ * Obtiene el perfil (tabla profiles) de un usuario por su ID.
+ * Usa el token del usuario para respetar las políticas RLS.
+ */
+function fetch_profile(string $userId, ?string $token = null): array
+{
+    $res = supabase_get('rest/v1/profiles', [
+        'id'     => 'eq.' . $userId,
+        'select' => '*',
+        'limit'  => '1',
+    ], false, $token);
+
+    $profile = null;
+    if (is_array($res['data']) && isset($res['data'][0])) {
+        $profile = $res['data'][0];
+    }
+    return ['ok' => $res['ok'], 'profile' => $profile, 'error' => $res['error']];
+}
+
+/**
+ * Traduce errores comunes de Supabase Auth a mensajes del sitio.
+ */
+function auth_error_message(?string $error): string
+{
+    $raw = (string) $error;
+    if (stripos($raw, 'already registered') !== false || stripos($raw, 'exists') !== false) {
+        return t('err_email_taken', 'Este correo ya está registrado.');
+    }
+    if (stripos($raw, 'password') !== false) {
+        return t('err_password', 'La contraseña debe tener al menos 6 caracteres.');
+    }
+    if (stripos($raw, 'rate limit') !== false || stripos($raw, 'too many') !== false) {
+        return t('err_too_many', 'Demasiados intentos. Espera un minuto.');
+    }
+    return t('err_generic', 'Ocurrió un error. Inténtalo de nuevo.');
+}
