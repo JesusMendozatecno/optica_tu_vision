@@ -113,10 +113,10 @@ optica tu vision/
 | 4 | Registro/Login | ✅ |
 | 5 | Página principal | ✅ |
 | 6 | Catálogo + producto | ✅ |
-| 7 | Reseñas + descuentos | 🔄 (reseñas ✅ / página "Mis descuentos" pendiente) |
+| 7 | Reseñas + descuentos | ✅ |
 | 8 | Módulo de descuentos superadmin | ✅ |
 | 9 | Panel admin | ✅ |
-| 10 | QR + contacto + extras | 🔄 (QR ✅ / contacto, nosotros, privacidad pendientes) |
+| 10 | QR + contacto + extras | ✅ |
 | 11 | SEO completo | ⬜ |
 | 12 | Pruebas y despliegue | ⬜ |
 
