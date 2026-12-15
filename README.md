@@ -109,14 +109,14 @@ optica tu vision/
 | 0 | Especificación (SPEC.md) | ✅ |
 | 1 | Estructura + Git + README | ✅ |
 | 2 | Esquema Supabase (schema/rls/seed + guías) | ✅ |
-| 3 | Diseño base + i18n | 🔄 |
-| 4 | Registro/Login | ⬜ |
-| 5 | Página principal | ⬜ |
-| 6 | Catálogo + producto | ⬜ |
-| 7 | Reseñas + descuentos | ⬜ |
-| 8 | Módulo de descuentos superadmin | ⬜ |
-| 9 | Panel admin | ⬜ |
-| 10 | QR + contacto + extras | ⬜ |
+| 3 | Diseño base + i18n | ✅ |
+| 4 | Registro/Login | ✅ |
+| 5 | Página principal | ✅ |
+| 6 | Catálogo + producto | ✅ |
+| 7 | Reseñas + descuentos | 🔄 (reseñas ✅ / página "Mis descuentos" pendiente) |
+| 8 | Módulo de descuentos superadmin | ✅ |
+| 9 | Panel admin | ✅ |
+| 10 | QR + contacto + extras | 🔄 (QR ✅ / contacto, nosotros, privacidad pendientes) |
 | 11 | SEO completo | ⬜ |
 | 12 | Pruebas y despliegue | ⬜ |
 
