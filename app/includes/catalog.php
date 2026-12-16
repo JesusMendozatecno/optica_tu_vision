@@ -25,13 +25,13 @@ function supabase_configured(): bool
 function static_demo_products(): array
 {
     $items = [
-        ['id' => 1, 'name' => 'Armazón Clásico Dorado',  'brand' => 'VistaLuxe',  'cat' => 'graduados',  'price' => 189000, 'sale' => 149000, 'rating' => 4.8, 'reviews_count' => 24],
-        ['id' => 2, 'name' => 'Lente Solar Aviador',     'brand' => 'SolarPro',   'cat' => 'sol',        'price' => 159000, 'sale' => 119000, 'rating' => 4.9, 'reviews_count' => 41],
-        ['id' => 3, 'name' => 'Armazón Ultraliviano',    'brand' => 'AirFlex',    'cat' => 'graduados',  'price' => 210000, 'sale' => null,   'rating' => 4.6, 'reviews_count' => 12],
+        ['id' => 1, 'name' => 'Armazón Clásico Dorado',  'brand' => 'VistaLuxe',  'cat' => 'graduados',  'price' => 189000, 'sale' => 149000, 'rating' => 4.8, 'reviews_count' => 24, 'img' => 'armazon-rosa-caja.jpg'],
+        ['id' => 2, 'name' => 'Lente Solar Aviador',     'brand' => 'SolarPro',   'cat' => 'sol',        'price' => 159000, 'sale' => 119000, 'rating' => 4.9, 'reviews_count' => 41, 'img' => 'solar-clipon-amarillo.jpg'],
+        ['id' => 3, 'name' => 'Armazón Ultraliviano',    'brand' => 'AirFlex',    'cat' => 'graduados',  'price' => 210000, 'sale' => null,   'rating' => 4.6, 'reviews_count' => 12, 'img' => 'armazon-transparente.jpg'],
         ['id' => 4, 'name' => 'Contacto Mensual Pro',    'brand' => 'ClearEye',   'cat' => 'contacto',   'price' => 95000,  'sale' => 79000,  'rating' => 4.7, 'reviews_count' => 33],
-        ['id' => 5, 'name' => 'Lente Polarizado Urbano', 'brand' => 'UrbanShade', 'cat' => 'sol',        'price' => 175000, 'sale' => 139000, 'rating' => 4.5, 'reviews_count' => 18],
-        ['id' => 6, 'name' => 'Estuche Premium Dorado',  'brand' => 'VistaLuxe',  'cat' => 'accesorios', 'price' => 45000,  'sale' => 32000,  'rating' => 4.9, 'reviews_count' => 56],
-        ['id' => 7, 'name' => 'Armazón Clásico Azul',    'brand' => 'VistaLuxe',  'cat' => 'graduados',  'price' => 165000, 'sale' => null,   'rating' => 4.4, 'reviews_count' => 9],
+        ['id' => 5, 'name' => 'Lente Polarizado Urbano', 'brand' => 'UrbanShade', 'cat' => 'sol',        'price' => 175000, 'sale' => 139000, 'rating' => 4.5, 'reviews_count' => 18, 'img' => 'solar-clipon-negro.jpg'],
+        ['id' => 6, 'name' => 'Estuche Premium Dorado',  'brand' => 'VistaLuxe',  'cat' => 'accesorios', 'price' => 45000,  'sale' => 32000,  'rating' => 4.9, 'reviews_count' => 56, 'img' => 'estuches-lentes.jpg'],
+        ['id' => 7, 'name' => 'Armazón Clásico Azul',    'brand' => 'VistaLuxe',  'cat' => 'graduados',  'price' => 165000, 'sale' => null,   'rating' => 4.4, 'reviews_count' => 9,  'img' => 'armazon-gris-oliva.jpg'],
         ['id' => 8, 'name' => 'Kit de Contacto Semanal', 'brand' => 'ClearEye',   'cat' => 'contacto',   'price' => 120000, 'sale' => 98000,  'rating' => 4.8, 'reviews_count' => 27],
     ];
 
@@ -52,7 +52,9 @@ function static_demo_products(): array
             'brand'          => $p['brand'],
             'cat'            => $p['cat'],
             'cat_name'       => $catNames[$p['cat']][$idx] ?? '',
-            'image'          => asset('img/products/' . $p['cat'] . '.svg'),
+            'image'          => !empty($p['img'])
+                ? asset('img/products/' . $p['img'])
+                : asset('img/products/' . $p['cat'] . '.svg'),
             'price'          => (float) $p['price'],
             'final'          => (float) $final,
             'has_discount'   => $has,
@@ -82,6 +84,42 @@ function product_image(?string $url): string
         return $url;
     }
     return BASE_URL . '/' . ltrim($url, '/');
+}
+
+/**
+ * Fotos reales de producto (nombre → archivo en public/assets/img/products).
+ * Se usan como respaldo mientras image_url apunte al SVG de categoría;
+ * si el producto tiene imagen propia en la BD, esa tiene prioridad.
+ */
+function local_product_photos(): array
+{
+    return [
+        'Armazón Ejecutivo Titanio'  => 'armazon-gris-humo.jpg',
+        'Armazón Infantil Flexible'  => 'armazon-rosa.jpg',
+        'Armazón Redondo Vintage'    => 'armazon-humo-caja.jpg',
+        'Armazón Clásico Azul'       => 'armazon-gris-oliva.jpg',
+        'Armazón Ultraliviano AirFlex' => 'armazon-transparente.jpg',
+        'Armazón Clásico Dorado'     => 'armazon-rosa-caja.jpg',
+        'Lente Deportivo Pro'        => 'solar-clipon-negro.jpg',
+        'Lente Solar Oversize'       => 'solar-clipon-amarillo.jpg',
+        'Estuche Rígido Clásico'     => 'estuches-lentes.jpg',
+    ];
+}
+
+/**
+ * Imagen final del producto: la de la BD, o la foto real si la BD
+ * aún apunta al SVG de categoría (o no tiene imagen).
+ */
+function product_photo(string $name, ?string $url): string
+{
+    $u = (string) $url;
+    if ($u === '' || preg_match('#\.svg$#i', $u)) {
+        $file = local_product_photos()[$name] ?? null;
+        if ($file !== null && is_file(dirname(__DIR__, 2) . '/public/assets/img/products/' . $file)) {
+            return asset('img/products/' . $file);
+        }
+    }
+    return product_image($u);
 }
 
 // ============================================================
@@ -287,7 +325,7 @@ function normalize_product(array $p, array $ctx): array
         'brand'         => (string) ($p['brand'] ?? ''),
         'cat'           => (string) ($p['categories']['slug'] ?? 'graduados'),
         'cat_name'      => (string) ($p['categories'][lang_code() === 'en' ? 'name_en' : 'name_es'] ?? ''),
-        'image'         => product_image($p['image_url'] ?? null),
+        'image'         => product_photo((string) $p['name'], $p['image_url'] ?? null),
         'price'         => $d['original'],
         'final'         => $d['final'],
         'has_discount'  => $d['has_discount'],

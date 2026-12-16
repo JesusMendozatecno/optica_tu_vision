@@ -18,7 +18,8 @@ ON CONFLICT (slug) DO NOTHING;
 
 -- ------------------------------------------------------------
 -- 2) PRODUCTOS (20 de ejemplo — 8 destacados)
---    image_url usa los placeholders locales del proyecto.
+--    image_url apunta a las fotos reales de public/assets/img/products
+--    (los SVG de categoría quedan como respaldo).
 -- ------------------------------------------------------------
 INSERT INTO public.products
   (category_id, name, brand, description_es, description_en, price, discount_price, image_url, stock, featured, active)
@@ -29,27 +30,27 @@ FROM (VALUES
   ('graduados', 'Armazón Clásico Dorado', 'VistaLuxe',
    'Armazón metálico con acabado dorado, estilo elegante y liviano. Incluye estuche premium.',
    'Metallic frame with gold finish, elegant and lightweight. Includes premium case.',
-   189000::numeric, 149000::numeric, 'assets/img/products/graduados.svg', 25, TRUE),
+   189000::numeric, 149000::numeric, 'assets/img/products/armazon-rosa-caja.jpg', 25, TRUE),
   ('graduados', 'Armazón Ultraliviano AirFlex', 'AirFlex',
    'Material flex ultraliviano de 12 gramos, ideal para uso prolongado todo el día.',
    'Ultra-lightweight flex material at 12 grams, ideal for all-day use.',
-   210000::numeric, NULL, 'assets/img/products/graduados.svg', 18, TRUE),
+   210000::numeric, NULL, 'assets/img/products/armazon-transparente.jpg', 18, TRUE),
   ('graduados', 'Armazón Clásico Azul', 'VistaLuxe',
    'Diseño atemporal en azul marino, perfecto para hombre y mujer.',
    'Timeless navy blue design, perfect for men and women.',
-   165000::numeric, NULL, 'assets/img/products/graduados.svg', 30, TRUE),
+   165000::numeric, NULL, 'assets/img/products/armazon-gris-oliva.jpg', 30, TRUE),
   ('graduados', 'Armazón Redondo Vintage', 'RetroOptics',
    'Estilo retro redondo con detalles dorados. Tendencia 2026.',
    'Retro round style with gold details. 2026 trend.',
-   175000::numeric, 139000::numeric, 'assets/img/products/graduados.svg', 15, FALSE),
+   175000::numeric, 139000::numeric, 'assets/img/products/armazon-humo-caja.jpg', 15, FALSE),
   ('graduados', 'Armazón Infantil Flexible', 'KidVision',
    'Armazo flexible y resistente para niños, con silicona hipoalergénica.',
    'Flexible and durable frame for kids with hypoallergenic silicone.',
-   98000::numeric, NULL, 'assets/img/products/graduados.svg', 22, FALSE),
+   98000::numeric, NULL, 'assets/img/products/armazon-rosa.jpg', 22, FALSE),
   ('graduados', 'Armazón Ejecutivo Titanio', 'ProFrame',
    'Titanio de grado médico, bisagras reforzadas y diseño ejecutivo.',
    'Medical-grade titanium, reinforced hinges and executive design.',
-   289000::numeric, 245000::numeric, 'assets/img/products/graduados.svg', 8, FALSE),
+   289000::numeric, 245000::numeric, 'assets/img/products/armazon-gris-humo.jpg', 8, FALSE),
 
   -- ===== LENTES DE SOL (5) =====
   ('sol', 'Lente Solar Aviador', 'SolarPro',
@@ -63,11 +64,11 @@ FROM (VALUES
   ('sol', 'Lente Solar Oversize', 'UrbanShade',
    'Formato oversize con lente degradado y protección total UV40O.',
    'Oversize shape with gradient lens and full UV400 protection.',
-   145000::numeric, NULL, 'assets/img/products/sol.svg', 12, FALSE),
+   145000::numeric, NULL, 'assets/img/products/solar-clipon-amarillo.jpg', 12, FALSE),
   ('sol', 'Lente Deportivo Pro', 'SportOptic',
    'Diseño envolvente antideslizante, ideal para ciclismo y running.',
    'Wraparound non-slip design, ideal for cycling and running.',
-   198000::numeric, 165000::numeric, 'assets/img/products/sol.svg', 10, FALSE),
+   198000::numeric, 165000::numeric, 'assets/img/products/solar-clipon-negro.jpg', 10, FALSE),
   ('sol', 'Lente Clásico Redondo', 'SolarPro',
    'Redondo clásico con lente espejado y acabado dorado.',
    'Classic round with mirrored lens and gold finish.',
@@ -99,7 +100,7 @@ FROM (VALUES
   ('accesorios', 'Estuche Rígido Clásico', 'ProFrame',
    'Estuche resistente con interior acolchado y cierre magnético.',
    'Durable case with padded interior and magnetic closure.',
-   35000::numeric, NULL, 'assets/img/products/accesorios.svg', 45, FALSE),
+   35000::numeric, NULL, 'assets/img/products/estuches-lentes.jpg', 45, FALSE),
   ('accesorios', 'Paño Microfibra (pack 3)', 'Accsu',
    'Paños de microfibra premium que no rayan, tamaño 30x30 cm.',
    'Premium microfiber cloths that do not scratch, 30x30 cm.',
