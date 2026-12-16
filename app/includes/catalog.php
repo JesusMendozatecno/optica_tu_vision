@@ -433,7 +433,7 @@ function render_product_card(array $p): void
         <?php endif; ?>
 
         <a href="<?= BASE_URL ?>/producto.php?id=<?= $p['id'] ?>" class="block">
-            <img src="<?= e($p['image']) ?>" alt="<?= e($p['name']) ?>" class="w-full h-40 object-cover" loading="lazy">
+            <img src="<?= e($p['image']) ?>" alt="<?= e($p['name']) ?>" class="w-full object-cover" style="aspect-ratio:1/1" loading="lazy">
         </a>
 
         <div class="p-4">

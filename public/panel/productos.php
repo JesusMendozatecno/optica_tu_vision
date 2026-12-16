@@ -215,7 +215,7 @@ panel_header('Productos', 'productos');
                         <tr class="border-t hover:bg-page/60" style="border-color:#F5EDE4">
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-3">
-                                    <img src="<?= e(product_image($p['image_url'] ?? null)) ?>" alt="" class="w-10 h-10 rounded-lg object-cover bg-nudelight">
+                                    <img src="<?= e(product_photo((string) $p['name'], $p['image_url'] ?? null)) ?>" alt="" class="w-10 h-10 rounded-lg object-cover bg-nudelight">
                                     <div class="min-w-0">
                                         <p class="font-semibold text-navy truncate"><?= e($p['name']) ?></p>
                                         <p class="text-xs" style="color:rgba(30,58,95,.5)"><?= e($p['brand'] ?? '') ?><?= !empty($p['featured']) ? ' · ⭐' : '' ?></p>

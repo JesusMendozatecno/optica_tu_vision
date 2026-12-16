@@ -159,7 +159,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
                 <?php if ($product['has_discount']): ?>
                     <span class="badge-discount absolute top-4 left-4 z-10 px-4 py-1.5 rounded-full">-<?= $product['percent'] ?>%</span>
                 <?php endif; ?>
-                <img src="<?= e($product['image']) ?>" alt="<?= e($product['name']) ?>" class="w-full object-cover" style="max-height:440px">
+                <img src="<?= e($product['image']) ?>" alt="<?= e($product['name']) ?>" class="w-full object-cover" style="aspect-ratio:1/1;max-width:520px;margin-inline:auto">
             </div>
         </div>
 
