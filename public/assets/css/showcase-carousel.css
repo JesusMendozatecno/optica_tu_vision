@@ -1,0 +1,117 @@
+/* ============================================================
+   Carrusel de productos del inicio (sección "Productos destacados")
+   Se mueve solo, con dos botones a los lados para navegar.
+   ============================================================ */
+
+.featured-showcase-carousel {
+    position: relative;
+    margin-top: 38px;
+}
+
+.featured-showcase-viewport {
+    overflow: hidden;
+    padding-block: 10px;
+    margin-block: -10px;
+}
+
+.featured-showcase-track {
+    display: flex;
+    gap: 20px;
+    will-change: transform;
+    transition: transform .65s cubic-bezier(.4, 0, .2, 1);
+}
+
+.featured-showcase-slide {
+    flex: 0 0 calc((100% - 60px) / 4);
+    min-width: 0;
+}
+
+.featured-showcase-slide .featured-product-card {
+    width: 100%;
+    height: 100%;
+    margin-inline: 0;
+}
+
+/* --- Botones a los lados --- */
+.featured-showcase-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 6;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 1px solid #E8D5C4;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .95);
+    color: #1E3A5F;
+    box-shadow: 0 8px 20px rgba(16, 44, 88, .18);
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.featured-showcase-arrow:hover {
+    background: #C9A227;
+    border-color: #C9A227;
+    color: #fff;
+}
+
+.featured-showcase-arrow:active {
+    transform: translateY(-50%) scale(.94);
+}
+
+.featured-showcase-arrow:focus-visible {
+    outline: 3px solid rgba(201, 162, 39, .45);
+    outline-offset: 2px;
+}
+
+.featured-showcase-arrow svg {
+    width: 22px;
+    height: 22px;
+}
+
+.featured-showcase-arrow-previous {
+    left: -10px;
+}
+
+.featured-showcase-arrow-next {
+    right: -10px;
+}
+
+/* --- Tablet: 2 productos a la vez --- */
+@media (max-width: 1023px) {
+    .featured-showcase-slide {
+        flex-basis: calc((100% - 20px) / 2);
+    }
+}
+
+/* --- Móvil: 1 producto a la vez --- */
+@media (max-width: 560px) {
+    .featured-showcase-carousel {
+        margin-top: 25px;
+    }
+
+    .featured-showcase-slide {
+        flex-basis: 100%;
+    }
+
+    .featured-showcase-arrow {
+        width: 38px;
+        height: 38px;
+    }
+
+    .featured-showcase-arrow svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .featured-showcase-arrow-previous {
+        left: -4px;
+    }
+
+    .featured-showcase-arrow-next {
+        right: -4px;
+    }
+}
