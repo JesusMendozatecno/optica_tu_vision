@@ -15,6 +15,76 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // --- Carrusel de fotos de la óptica ---
+    document.querySelectorAll('[data-store-carousel]').forEach(carousel => {
+        const slides = Array.from(carousel.querySelectorAll('[data-carousel-slide]'));
+        const indicators = Array.from(carousel.querySelectorAll('[data-carousel-indicator]'));
+        const previousButton = carousel.querySelector('[data-carousel-previous]');
+        const nextButton = carousel.querySelector('[data-carousel-next]');
+        if (slides.length < 2) return;
+
+        let activeIndex = 0;
+        let rotationTimer;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const showSlide = index => {
+            activeIndex = (index + slides.length) % slides.length;
+            slides.forEach((slide, slideIndex) => {
+                const isActive = slideIndex === activeIndex;
+                slide.classList.toggle('opacity-100', isActive);
+                slide.classList.toggle('opacity-0', !isActive);
+                slide.classList.toggle('pointer-events-none', !isActive);
+                slide.setAttribute('aria-hidden', String(!isActive));
+            });
+            indicators.forEach((indicator, indicatorIndex) => {
+                const isActive = indicatorIndex === activeIndex;
+                indicator.classList.toggle('bg-gold', isActive);
+                indicator.classList.toggle('bg-white/70', !isActive);
+                indicator.classList.toggle('hover:bg-white', !isActive);
+                indicator.setAttribute('aria-pressed', String(isActive));
+            });
+        };
+
+        const stopRotation = () => {
+            window.clearInterval(rotationTimer);
+        };
+
+        const startRotation = () => {
+            stopRotation();
+            if (reducedMotion || document.hidden || carousel.matches(':hover') || carousel.contains(document.activeElement)) return;
+            rotationTimer = window.setInterval(() => showSlide(activeIndex + 1), 5000);
+        };
+
+        previousButton?.addEventListener('click', () => {
+            showSlide(activeIndex - 1);
+            startRotation();
+        });
+        nextButton?.addEventListener('click', () => {
+            showSlide(activeIndex + 1);
+            startRotation();
+        });
+        indicators.forEach(indicator => {
+            indicator.addEventListener('click', () => {
+                showSlide(Number(indicator.dataset.carouselIndicator));
+                startRotation();
+            });
+        });
+
+        carousel.addEventListener('mouseenter', stopRotation);
+        carousel.addEventListener('mouseleave', startRotation);
+        carousel.addEventListener('focusin', stopRotation);
+        carousel.addEventListener('focusout', event => {
+            if (!carousel.contains(event.relatedTarget)) startRotation();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopRotation();
+            else startRotation();
+        });
+
+        showSlide(activeIndex);
+        startRotation();
+    });
+
     // --- Copiar código de cupón ---
     document.querySelectorAll('[data-copy]').forEach(btn => {
         btn.addEventListener('click', async () => {

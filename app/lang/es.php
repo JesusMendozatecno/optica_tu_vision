@@ -201,6 +201,13 @@ return [
     'gallery_exam'       => 'Cabina de examen',
     'gallery_optometrist'=> 'Equipo de optometría',
     'gallery_visit'      => 'Visítanos',
+    'location_title'     => 'Ubicación y cómo llegar',
+    'location_sub'       => 'Visítanos en Kennedy, Bogotá. Consulta el mapa y planea tu visita.',
+    'location_address_label' => 'Dirección',
+    'location_directions' => 'Cómo llegar',
+    'location_open_map'  => 'Abrir en Google Maps',
+    'location_map_title' => 'Mapa de ubicación de Óptica Tu Visión',
+    'location_directions_hint' => 'Google Maps abrirá la ruta desde tu ubicación actual.',
 
     // Footer
     'footer_about'    => 'Promoción, descuentos y reseñas de productos ópticos.',

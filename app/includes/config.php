@@ -56,7 +56,7 @@ define('SITE_URL',          env('SITE_URL', 'http://localhost/proyecto%20francis
 define('OPTICA_NAME',       env('OPTICA_NAME', 'Óptica Tu Visión'));
 define('OPTICA_WHATSAPP',   env('OPTICA_WHATSAPP', '573000000000')); // formato internacional sin +
 define('OPTICA_PHONE',      env('OPTICA_PHONE', '+57 300 000 0000'));
-define('OPTICA_ADDRESS',    env('OPTICA_ADDRESS', 'Dirección placeholder — configúrala en .env'));
+define('OPTICA_ADDRESS',    env('OPTICA_ADDRESS', 'Carrera 78K #33A-48 Sur, Kennedy, Bogotá, Cundinamarca, Colombia'));
 define('OPTICA_HOURS',      env('OPTICA_HOURS', 'Lun a Sáb: 8:00 a.m. – 6:00 p.m.'));
 define('OPTICA_EMAIL',      env('OPTICA_EMAIL', 'contacto@opticatuvision.com'));
 define('OPTICA_INSTAGRAM',  env('OPTICA_INSTAGRAM', '#'));

@@ -201,6 +201,13 @@ return [
     'gallery_exam'       => 'Exam room',
     'gallery_optometrist'=> 'Optometry team',
     'gallery_visit'      => 'Visit us',
+    'location_title'     => 'Location and directions',
+    'location_sub'       => 'Visit us in Kennedy, Bogotá. View the map and plan your visit.',
+    'location_address_label' => 'Address',
+    'location_directions' => 'Get directions',
+    'location_open_map'  => 'Open in Google Maps',
+    'location_map_title' => 'Map to Óptica Tu Visión',
+    'location_directions_hint' => 'Google Maps will open directions from your current location.',
 
     // Footer
     'footer_about'    => 'Promotions, discounts and reviews of optical products.',
