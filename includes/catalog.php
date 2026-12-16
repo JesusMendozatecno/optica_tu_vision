@@ -15,7 +15,7 @@ require_once __DIR__ . '/bootstrap.php';
 /** ¿Supabase está configurado (existe .env con claves)? */
 function supabase_configured(): bool
 {
-    return SUPABASE_URL !== '' && SUPABASE_ANON_KEY !== '';
+    return SUPABASE_URL !== '' && (SUPABASE_PUBLISHABLE_KEY !== '' || SUPABASE_ANON_KEY !== '');
 }
 
 /**

@@ -3,7 +3,7 @@
  * Óptica Tu Visión — Cliente de la API REST de Supabase (vía cURL)
  *
  * Reglas de seguridad:
- *  - La clave ANON va solo en el servidor (este archivo), jamás en el HTML.
+ *  - Las claves de API van solo en el servidor (este archivo), jamás en el HTML.
  *  - La clave SERVICE_ROLE se usa solo en endpoints del panel (/api/admin).
  *  - El navegador nunca habla directo con Supabase: siempre pasa por PHP.
  */
@@ -31,21 +31,34 @@ function supabase_request(
     if (SUPABASE_URL === '') {
         return ['ok' => false, 'status' => 0, 'data' => null, 'error' => 'SUPABASE_URL no configurada (falta .env)'];
     }
-
+    if ($service && SUPABASE_SERVICE_KEY === '') {
+        return ['ok' => false, 'status' => 0, 'data' => null, 'error' => 'SUPABASE_SERVICE_KEY no configurada (funciones administrativas no disponibles)'];
+    }
+    $apiKey = $service
+        ? SUPABASE_SERVICE_KEY
+        : (SUPABASE_PUBLISHABLE_KEY !== '' ? SUPABASE_PUBLISHABLE_KEY : SUPABASE_ANON_KEY);
+    if (!$service && $apiKey === '') {
+        return ['ok' => false, 'status' => 0, 'data' => null, 'error' => 'Configura SUPABASE_PUBLISHABLE_KEY o SUPABASE_ANON_KEY en .env'];
+    }
     $url = rtrim(SUPABASE_URL, '/') . '/' . ltrim($path, '/');
     if ($query) {
         $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query($query);
     }
 
-    $apiKey = $service ? SUPABASE_SERVICE_KEY : SUPABASE_ANON_KEY;
-    $bearer = $service ? SUPABASE_SERVICE_KEY : ($authToken ?: SUPABASE_ANON_KEY);
-
     $headers = [
         'apikey: ' . $apiKey,
-        'Authorization: Bearer ' . $bearer,
         'Content-Type: application/json',
         'Accept: application/json',
     ];
+    if ($service) {
+        if (strpos(SUPABASE_SERVICE_KEY, 'sb_secret_') !== 0) {
+            $headers[] = 'Authorization: Bearer ' . SUPABASE_SERVICE_KEY;
+        }
+    } elseif ($authToken !== null && $authToken !== '') {
+        $headers[] = 'Authorization: Bearer ' . $authToken;
+    } elseif (SUPABASE_ANON_KEY !== '') {
+        $headers[] = 'Authorization: Bearer ' . SUPABASE_ANON_KEY;
+    }
     if (in_array($method, ['POST', 'PATCH', 'PUT'], true)) {
         $headers[] = 'Prefer: return=representation';
     }
@@ -109,7 +122,7 @@ function supabase_post(string $path, array $body, bool $service = false, ?string
 // ---------------------------------------------------------------
 
 /**
- * Registrar un nuevo usuario. Devuelve ['ok','user','session','error'].
+ * Registrar un nuevo usuario. Devuelve ['ok','status','user','session','error'].
  */
 function auth_signup(string $email, string $password, array $metadata = []): array
 {
@@ -120,6 +133,7 @@ function auth_signup(string $email, string $password, array $metadata = []): arr
     ]);
     return [
         'ok'      => $res['ok'],
+        'status'  => $res['status'],
         'user'    => $res['data']['user'] ?? null,
         'session' => $res['data']['session'] ?? null,
         'error'   => $res['error'],
@@ -188,8 +202,34 @@ function fetch_profile(string $userId, ?string $token = null): array
 function auth_error_message(?string $error): string
 {
     $raw = (string) $error;
-    if (stripos($raw, 'already registered') !== false || stripos($raw, 'exists') !== false) {
+    if (
+        stripos($raw, 'already registered') !== false
+        || stripos($raw, 'already exists') !== false
+        || stripos($raw, 'user exists') !== false
+    ) {
         return t('err_email_taken', 'Este correo ya está registrado.');
+    }
+    if (
+        stripos($raw, 'signup is disabled') !== false
+        || stripos($raw, 'signups not allowed') !== false
+        || stripos($raw, 'email provider is disabled') !== false
+    ) {
+        return t('err_signup_disabled', 'El registro por correo está deshabilitado en Supabase.');
+    }
+    if (
+        stripos($raw, 'email address not authorized') !== false
+        || stripos($raw, 'email_address_not_authorized') !== false
+        || stripos($raw, 'confirmation email') !== false
+        || stripos($raw, 'failed to send email') !== false
+        || stripos($raw, 'smtp') !== false
+    ) {
+        return t('err_email_delivery', 'Supabase no pudo enviar el correo de confirmación. Revisa la configuración de correo.');
+    }
+    if (stripos($raw, 'database error saving new user') !== false || stripos($raw, 'database error') !== false) {
+        return t('err_signup_profile', 'Supabase no pudo crear el perfil. Revisa la tabla profiles y su trigger de registro.');
+    }
+    if (stripos($raw, 'invalid email') !== false || stripos($raw, 'email is invalid') !== false) {
+        return t('err_email', 'Ingresa un correo válido.');
     }
     if (stripos($raw, 'password') !== false) {
         return t('err_password', 'La contraseña debe tener al menos 6 caracteres.');

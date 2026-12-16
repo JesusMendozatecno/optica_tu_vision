@@ -46,8 +46,9 @@ function env(string $key, string $default = ''): string
 }
 
 // --- Supabase ---
-define('SUPABASE_URL',       env('SUPABASE_URL', ''));
-define('SUPABASE_ANON_KEY',  env('SUPABASE_ANON_KEY', ''));
+define('SUPABASE_URL',              env('SUPABASE_URL', ''));
+define('SUPABASE_PUBLISHABLE_KEY',  env('SUPABASE_PUBLISHABLE_KEY', ''));
+define('SUPABASE_ANON_KEY',         env('SUPABASE_ANON_KEY', ''));
 define('SUPABASE_SERVICE_KEY', env('SUPABASE_SERVICE_KEY', ''));
 
 // --- Sitio y datos de la óptica (placeholders configurables en .env) ---

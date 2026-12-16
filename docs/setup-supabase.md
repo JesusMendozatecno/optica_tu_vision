@@ -63,20 +63,24 @@ Ve a **Authentication → Providers**:
 1. Ve a **Project Settings → API** (ícono de engranaje).
 2. Copia:
    - **Project URL** → `SUPABASE_URL`
-   - **anon public** → `SUPABASE_ANON_KEY`
-   - **service_role** → `SUPABASE_SERVICE_KEY` ⚠️ *esta clave pasa por encima
-     de la seguridad: jamás la pongas en el HTML ni la subas a GitHub*
+   - **Publishable key** (`sb_publishable_...`) → `SUPABASE_PUBLISHABLE_KEY`
+   - **Secret key** (`sb_secret_...`) → `SUPABASE_SERVICE_KEY` ⚠️ *esta clave
+     pasa por encima de RLS: jamás la pongas en el HTML ni la subas a GitHub*
 3. En la carpeta del proyecto, **copia** `.env.example` renombrándolo a `.env`
    y pega tus valores:
 
 ```env
 SUPABASE_URL=https://abcdefgh.supabase.co
-SUPABASE_ANON_KEY=eyJhbGciOi...
-SUPABASE_SERVICE_KEY=eyJhbGciOi...
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_SERVICE_KEY=sb_secret_...
 SITE_URL=http://localhost/proyecto francis/optica tu vision
 ```
 
 > 🔒 El archivo `.env` está en `.gitignore`: **nunca se sube al repositorio**.
+>
+> El cliente PHP envía las claves publicable y secreta como `apikey`; las
+> peticiones de usuarios autenticados usan su token `Bearer`. La clave secreta
+> solo se usa en el backend para funciones administrativas y omite RLS.
 
 ---
 

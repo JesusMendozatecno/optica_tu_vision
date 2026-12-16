@@ -23,21 +23,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = (string) ($_POST['password'] ?? '');
     $confirm  = (string) ($_POST['confirm_password'] ?? '');
     $terms    = isset($_POST['terms']);
+    $phoneDigits = preg_replace('/\D+/', '', $phone);
 
     // Validaciones (cliente + servidor)
     if ($fullName === '' || $email === '' || $phone === '' || $password === '' || $confirm === '') {
         $errors[] = t('err_required');
     }
-    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if ($fullName !== '' && preg_match('/\A.{2,100}\z/u', $fullName) !== 1) {
+        $errors[] = t('err_fullname');
+    }
+    if ($email !== '' && (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
         $errors[] = t('err_email');
     }
-    if (strlen($password) < 6) {
+    if ($password !== '' && strlen($password) < 6) {
         $errors[] = t('err_password');
     }
-    if ($password !== $confirm) {
+    if ($password !== '' && $confirm !== '' && $password !== $confirm) {
         $errors[] = t('err_match');
     }
-    if (preg_replace('/\D/', '', $phone) !== '' && strlen(preg_replace('/\D/', '', $phone)) < 7) {
+    if ($phone !== '' && (
+        preg_match('/\A\+?[0-9().\s-]{7,20}\z/u', $phone) !== 1
+        || strlen($phoneDigits) < 7
+        || strlen($phoneDigits) > 15
+    )) {
         $errors[] = t('err_phone');
     }
     if (!$terms) {
@@ -77,7 +85,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     redirect(BASE_URL . '/login.php');
                 }
             } else {
-                $errors[] = auth_error_message($result['error']);
+                $authError = auth_error_message($result['error']);
+                if ($authError === t('err_generic')) {
+                    error_log(
+                        'Supabase signup failed (HTTP ' . ($result['status'] ?? 'unknown') . '): '
+                        . ($result['error'] ?? 'unknown error')
+                    );
+                }
+                $errors[] = $authError;
             }
         }
     }
@@ -114,13 +129,15 @@ include __DIR__ . '/includes/header.php';
                 </div>
             <?php endif; ?>
 
-            <form method="post" action="" novalidate>
+            <form method="post" action="" data-register-form
+                  data-phone-error="<?= e(t('err_phone')) ?>"
+                  data-password-match-error="<?= e(t('err_match')) ?>">
                 <?= csrf_field() ?>
 
                 <div class="space-y-4">
                     <div>
                         <label for="full_name" class="block text-sm font-semibold text-navy mb-1.5"><?= t('reg_fullname') ?> *</label>
-                        <input type="text" id="full_name" name="full_name" required maxlength="100"
+                        <input type="text" id="full_name" name="full_name" required minlength="2" maxlength="100" autocomplete="name"
                                value="<?= e($_POST['full_name'] ?? '') ?>"
                                placeholder="Ana García"
                                class="w-full border border-navy/20 rounded-xl px-4 py-3 text-sm focus:border-gold outline-none transition bg-page/50">
@@ -128,7 +145,7 @@ include __DIR__ . '/includes/header.php';
 
                     <div>
                         <label for="email" class="block text-sm font-semibold text-navy mb-1.5"><?= t('reg_email') ?> *</label>
-                        <input type="email" id="email" name="email" required
+                        <input type="email" id="email" name="email" required maxlength="254" autocomplete="email"
                                value="<?= e($_POST['email'] ?? '') ?>"
                                placeholder="tu@correo.com"
                                class="w-full border border-navy/20 rounded-xl px-4 py-3 text-sm focus:border-gold outline-none transition bg-page/50">
@@ -136,7 +153,9 @@ include __DIR__ . '/includes/header.php';
 
                     <div>
                         <label for="phone" class="block text-sm font-semibold text-navy mb-1.5"><?= t('reg_phone') ?> *</label>
-                        <input type="tel" id="phone" name="phone" required maxlength="20"
+                        <input type="tel" id="phone" name="phone" required minlength="7" maxlength="20"
+                               inputmode="tel" autocomplete="tel"
+                               title="<?= e(t('err_phone')) ?>"
                                value="<?= e($_POST['phone'] ?? '') ?>"
                                placeholder="+57 300 123 4567"
                                class="w-full border border-navy/20 rounded-xl px-4 py-3 text-sm focus:border-gold outline-none transition bg-page/50">
@@ -144,17 +163,52 @@ include __DIR__ . '/includes/header.php';
 
                     <div>
                         <label for="password" class="block text-sm font-semibold text-navy mb-1.5"><?= t('reg_password') ?> *</label>
-                        <input type="password" id="password" name="password" required minlength="6"
-                               placeholder="••••••••"
-                               class="w-full border border-navy/20 rounded-xl px-4 py-3 text-sm focus:border-gold outline-none transition bg-page/50">
-                        <p class="text-xs text-navy/50 mt-1">Mínimo 6 caracteres</p>
+                        <div class="relative">
+                            <input type="password" id="password" name="password" required minlength="6"
+                                   autocomplete="new-password" aria-describedby="password-requirement"
+                                   placeholder="••••••••"
+                                   class="w-full border border-navy/20 rounded-xl pl-4 pr-12 py-3 text-sm focus:border-gold outline-none transition bg-page/50">
+                            <button type="button" data-password-toggle="password"
+                                    data-show-label="<?= e(t('show_password')) ?>"
+                                    data-hide-label="<?= e(t('hide_password')) ?>"
+                                    aria-label="<?= e(t('show_password')) ?>" aria-pressed="false"
+                                    title="<?= e(t('show_password')) ?>"
+                                    class="absolute inset-y-0 right-0 flex items-center px-3 text-navy/60 hover:text-navy focus:outline-none focus:ring-2 focus:ring-gold rounded-r-xl">
+                                <svg data-eye-visible aria-hidden="true" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12 18.25 18.75 12 18.75 2.25 12 2.25 12Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg data-eye-hidden aria-hidden="true" viewBox="0 0 24 24" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                                    <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.3 0 9.8 7 9.8 7a15.7 15.7 0 0 1-3.1 3.8M6.2 6.2C3.6 8 2.2 12 2.2 12s3.5 7 9.8 7a10 10 0 0 0 3.2-.5"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="password-requirement" class="text-xs text-navy/50 mt-1"><?= t('err_password') ?></p>
                     </div>
 
                     <div>
                         <label for="confirm_password" class="block text-sm font-semibold text-navy mb-1.5"><?= t('reg_confirm') ?> *</label>
-                        <input type="password" id="confirm_password" name="confirm_password" required minlength="6"
-                               placeholder="••••••••"
-                               class="w-full border border-navy/20 rounded-xl px-4 py-3 text-sm focus:border-gold outline-none transition bg-page/50">
+                        <div class="relative">
+                            <input type="password" id="confirm_password" name="confirm_password" required minlength="6"
+                                   autocomplete="new-password" placeholder="••••••••"
+                                   class="w-full border border-navy/20 rounded-xl pl-4 pr-12 py-3 text-sm focus:border-gold outline-none transition bg-page/50">
+                            <button type="button" data-password-toggle="confirm_password"
+                                    data-show-label="<?= e(t('show_password')) ?>"
+                                    data-hide-label="<?= e(t('hide_password')) ?>"
+                                    aria-label="<?= e(t('show_password')) ?>" aria-pressed="false"
+                                    title="<?= e(t('show_password')) ?>"
+                                    class="absolute inset-y-0 right-0 flex items-center px-3 text-navy/60 hover:text-navy focus:outline-none focus:ring-2 focus:ring-gold rounded-r-xl">
+                                <svg data-eye-visible aria-hidden="true" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2.25 12s3.5-6.75 9.75-6.75S21.75 12 21.75 12 18.25 18.75 12 18.75 2.25 12 2.25 12Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg data-eye-hidden aria-hidden="true" viewBox="0 0 24 24" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                                    <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.3 0 9.8 7 9.8 7a15.7 15.7 0 0 1-3.1 3.8M6.2 6.2C3.6 8 2.2 12 2.2 12s3.5 7 9.8 7a10 10 0 0 0 3.2-.5"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
 
                     <label class="flex items-start gap-2 text-xs text-navy/70">
