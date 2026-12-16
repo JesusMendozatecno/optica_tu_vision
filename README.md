@@ -75,7 +75,7 @@ y llegan a la **página principal** donde ven productos, promociones y descuento
 5. **Iniciar Apache** en XAMPP y abrir:
 
    ```
-   http://localhost/optica%20tu%20vision/
+   http://localhost/proyecto%20francis/optica%20tu%20vision/
    ```
 
 ---
@@ -87,25 +87,24 @@ optica tu vision/
 ├── SPEC.md                  ← Especificación del sistema (SDD)
 ├── README.md                ← Este archivo
 ├── .env.example             ← Plantilla de configuración
-├── index.php                ← Página principal
-├── registro.php             ← Registro (destino del QR)
-├── login.php                ← Inicio de sesión
-├── catalogo.php             ← Catálogo con filtros
-├── producto.php             ← Detalle de producto + reseñas
-├── descuentos.php           ← Mis descuentos
-├── contacto.php             ← Contacto + WhatsApp
-├── nosotros.php             ← Sobre nosotros
-├── privacidad.php           ← Políticas de privacidad
-├── qr.php                   ← Generador de QR (staff)
-├── 404.php                  ← Página no encontrada
-├── /api/                    ← Endpoints PHP (auth, products, admin...)
-├── /panel/                  ← Panel de administración
-├── /assets/                 ← CSS, JS, imágenes, logo
-├── /lang/                   ← Textos ES / EN
-├── /database/               ← Scripts SQL de Supabase
-├── /docs/                   ← Guías de instalación y respaldo
-└── /includes/               ← Funciones PHP compartidas (config, auth, api)
+├── app/
+│   ├── includes/            ← Configuración, Supabase y vistas compartidas
+│   ├── lang/                ← Textos ES / EN
+│   └── panel/               ← Layout privado del panel
+├── public/
+│   ├── index.php            ← Página principal
+│   ├── registro.php         ← Registro (destino del QR)
+│   ├── catalogo.php         ← Catálogo con filtros
+│   ├── panel/               ← Páginas web del panel
+│   ├── api/                 ← Rutas públicas de API
+│   └── assets/              ← CSS, JS, imágenes y logo
+├── database/                ← Scripts SQL de Supabase
+├── docs/                    ← Guías de instalación y respaldo
+├── .htaccess                ← Enruta el sitio a /public y protege .env
 ```
+
+Las URLs públicas siguen en la raíz del dominio; `.htaccess` las dirige
+internamente a `public/`, mientras `app/` queda fuera de las rutas públicas.
 
 ---
 

@@ -54,15 +54,16 @@ Supabase; la aplicación necesita ambas cosas para funcionar.
 ### 2.1 Pasos generales (aplica a cualquier hosting)
 
 1. **Crear cuenta** y elegir un plan gratis.
-2. **Subir archivos:** ve al *File Manager* del panel → carpeta `public_html/`
-   → sube **todo el contenido** del proyecto (zip → Upload → Extract).
-   - No subas: `.git/`, `docs/`, `database/` (opcional), `.env` (lo creas en el hosting).
+2. **Subir archivos:** ve al *File Manager* del panel → carpeta raíz del sitio
+   (`htdocs/` o `public_html/`) → sube y extrae el ZIP del proyecto.
+   - Mantén `.htaccess`, `app/` y `public/` en esa raíz.
+   - No subas `.git/`, `node_modules/` ni el archivo local `.env`.
 3. **Compilar Tailwind antes de subir** (en tu PC, desde la carpeta del proyecto):
    ```powershell
    npm install
    npm run build:css
    ```
-   Sube el archivo generado `assets/css/tailwind.css`.
+   Sube el archivo generado `public/assets/css/tailwind.css`.
 4. **Configurar las variables de entorno** en el panel del hosting, si lo permite:
    ```env
    SUPABASE_URL=https://TU-PROYECTO.supabase.co

@@ -5,14 +5,16 @@
 # Sin listado de directorios (seguridad)
 Options -Indexes
 
-# --- Rewrites: rutas estándar de SEO ---
+# --- Rewrites: raíz del sitio en /public ---
 RewriteEngine On
 
 # Bloquear archivos de entorno que contienen claves del servidor.
 RewriteRule (^|/)\.env(\..*)?$ - [F,L]
 
-# /robots.txt  →  robots.php (dinámico con SITE_URL)
-RewriteRule ^robots\.txt$ robots.php [L,QSA]
+# /robots.txt y /sitemap.xml permanecen en la raíz pública.
+RewriteRule ^robots\.txt$ public/robots.php [L,QSA]
+RewriteRule ^sitemap\.xml$ public/sitemap.php [L,QSA]
 
-# /sitemap.xml → sitemap.php (dinámico con productos de la BD)
-RewriteRule ^sitemap\.xml$ sitemap.php [L,QSA]
+# Evitar volver a reescribir las rutas internas hacia /public.
+RewriteRule ^public(?:/|$) - [L]
+RewriteRule ^(.*)$ public/$1 [L]
