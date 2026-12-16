@@ -26,13 +26,14 @@ function static_demo_products(): array
 {
     $items = [
         ['id' => 1, 'name' => 'Armazón Clásico Dorado',  'brand' => 'VistaLuxe',  'cat' => 'graduados',  'price' => 189000, 'sale' => 149000, 'rating' => 4.8, 'reviews_count' => 24, 'img' => 'armazon-rosa-caja.jpg'],
-        ['id' => 2, 'name' => 'Lente Solar Aviador',     'brand' => 'SolarPro',   'cat' => 'sol',        'price' => 159000, 'sale' => 119000, 'rating' => 4.9, 'reviews_count' => 41, 'img' => 'solar-clipon-amarillo.jpg'],
-        ['id' => 3, 'name' => 'Armazón Ultraliviano',    'brand' => 'AirFlex',    'cat' => 'graduados',  'price' => 210000, 'sale' => null,   'rating' => 4.6, 'reviews_count' => 12, 'img' => 'armazon-transparente.jpg'],
-        ['id' => 4, 'name' => 'Contacto Mensual Pro',    'brand' => 'ClearEye',   'cat' => 'contacto',   'price' => 95000,  'sale' => 79000,  'rating' => 4.7, 'reviews_count' => 33],
-        ['id' => 5, 'name' => 'Lente Polarizado Urbano', 'brand' => 'UrbanShade', 'cat' => 'sol',        'price' => 175000, 'sale' => 139000, 'rating' => 4.5, 'reviews_count' => 18, 'img' => 'solar-clipon-negro.jpg'],
-        ['id' => 6, 'name' => 'Estuche Premium Dorado',  'brand' => 'VistaLuxe',  'cat' => 'accesorios', 'price' => 45000,  'sale' => 32000,  'rating' => 4.9, 'reviews_count' => 56, 'img' => 'estuches-lentes.jpg'],
-        ['id' => 7, 'name' => 'Armazón Clásico Azul',    'brand' => 'VistaLuxe',  'cat' => 'graduados',  'price' => 165000, 'sale' => null,   'rating' => 4.4, 'reviews_count' => 9,  'img' => 'armazon-gris-oliva.jpg'],
-        ['id' => 8, 'name' => 'Kit de Contacto Semanal', 'brand' => 'ClearEye',   'cat' => 'contacto',   'price' => 120000, 'sale' => 98000,  'rating' => 4.8, 'reviews_count' => 27],
+        ['id' => 2, 'name' => 'Armazón Ultraliviano',    'brand' => 'AirFlex',    'cat' => 'graduados',  'price' => 210000, 'sale' => null,   'rating' => 4.6, 'reviews_count' => 12, 'img' => 'armazon-transparente.jpg'],
+        ['id' => 3, 'name' => 'Armazón Clásico Azul',    'brand' => 'VistaLuxe',  'cat' => 'graduados',  'price' => 165000, 'sale' => null,   'rating' => 4.4, 'reviews_count' => 9,  'img' => 'armazon-gris-oliva.jpg'],
+        ['id' => 4, 'name' => 'Armazón Redondo Vintage', 'brand' => 'RetroOptics','cat' => 'graduados',  'price' => 175000, 'sale' => 139000, 'rating' => 4.7, 'reviews_count' => 16, 'img' => 'armazon-humo-caja.jpg'],
+        ['id' => 5, 'name' => 'Armazón Infantil Flexible','brand' => 'KidVision',  'cat' => 'graduados',  'price' => 98000,  'sale' => null,   'rating' => 4.9, 'reviews_count' => 21, 'img' => 'armazon-rosa.jpg'],
+        ['id' => 6, 'name' => 'Armazón Ejecutivo Titanio','brand' => 'ProFrame',   'cat' => 'graduados',  'price' => 289000, 'sale' => 245000, 'rating' => 4.8, 'reviews_count' => 31, 'img' => 'armazon-gris-humo.jpg'],
+        ['id' => 7, 'name' => 'Lente Solar Oversize',    'brand' => 'UrbanShade', 'cat' => 'sol',        'price' => 145000, 'sale' => null,   'rating' => 4.6, 'reviews_count' => 14, 'img' => 'solar-clipon-amarillo.jpg'],
+        ['id' => 8, 'name' => 'Lente Deportivo Pro',     'brand' => 'SportOptic', 'cat' => 'sol',        'price' => 198000, 'sale' => 165000, 'rating' => 4.7, 'reviews_count' => 19, 'img' => 'solar-clipon-negro.jpg'],
+        ['id' => 9, 'name' => 'Estuche Rígido Clásico',  'brand' => 'ProFrame',   'cat' => 'accesorios', 'price' => 35000,  'sale' => null,   'rating' => 4.8, 'reviews_count' => 26, 'img' => 'estuches-lentes.jpg'],
     ];
 
     return array_map(function ($p) {
