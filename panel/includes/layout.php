@@ -101,6 +101,7 @@ function panel_nav_items(): array
 function panel_header(string $title, string $active): void
 {
     $user = current_user();
+    $tailwindCssPath = dirname(__DIR__, 2) . '/assets/css/tailwind.css';
     ?>
 <!DOCTYPE html>
 <html lang="<?= e(lang_code()) ?>">
@@ -114,16 +115,7 @@ function panel_header(string $title, string $active): void
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <script src="<?= file_exists(dirname(__DIR__, 2) . '/assets/js/tailwindcss.js') ? asset('js/tailwindcss.js') : 'https://cdn.tailwindcss.com' ?>"></script>
-    <script>
-        tailwind.config = {
-            theme: { extend: {
-                colors: { navy:'#1E3A5F', navydark:'#16293F', gold:'#C9A227', golddark:'#A8861E',
-                          nude:'#E8D5C4', nudelight:'#F5EDE4', page:'#FAF7F2', bluelight:'#2E5E9E' },
-                fontFamily: { display:['"Playfair Display"','Georgia','serif'], sans:['Montserrat','system-ui','sans-serif'] },
-            } },
-        };
-    </script>
+    <link rel="stylesheet" href="<?= e(asset('css/tailwind.css') . '?v=' . filemtime($tailwindCssPath)) ?>">
     <link rel="stylesheet" href="<?= asset('css/styles.css') ?>">
 </head>
 <body class="bg-page text-navy font-sans antialiased">

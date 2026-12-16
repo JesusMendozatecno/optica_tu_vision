@@ -61,11 +61,18 @@ y llegan a la **página principal** donde ven productos, promociones y descuento
 
    👉 Guía completa: `docs/setup-supabase.md`
 
-3. **Crear la cuenta superadmin** en Supabase Auth:
+3. **Compilar los estilos** (requiere Node.js y npm):
+
+   ```bash
+   npm install
+   npm run build:css
+   ```
+
+4. **Crear la cuenta superadmin** en Supabase Auth:
    - Correo: `jesusmendozatecno23@gmail.com`
    - La contraseña la defines tú (no se guarda en el repositorio)
 
-4. **Iniciar Apache** en XAMPP y abrir:
+5. **Iniciar Apache** en XAMPP y abrir:
 
    ```
    http://localhost/optica%20tu%20vision/

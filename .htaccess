@@ -8,6 +8,9 @@ Options -Indexes
 # --- Rewrites: rutas estándar de SEO ---
 RewriteEngine On
 
+# Bloquear archivos de entorno que contienen claves del servidor.
+RewriteRule (^|/)\.env(\..*)?$ - [F,L]
+
 # /robots.txt  →  robots.php (dinámico con SITE_URL)
 RewriteRule ^robots\.txt$ robots.php [L,QSA]
 

@@ -13,10 +13,7 @@ $activePage = $activePage ?? '';
 $pageDesc   = $pageDesc   ?? t('hero_subtitle');
 
 $user = current_user();
-
-// Tailwind: usar copia local si existe (offline), si no el CDN
-$twLocal  = dirname(__DIR__) . '/assets/js/tailwindcss.js';
-$twSource = file_exists($twLocal) ? asset('js/tailwindcss.js') : 'https://cdn.tailwindcss.com';
+$tailwindCssPath = dirname(__DIR__) . '/assets/css/tailwind.css';
 
 // Logo real (adaptado a la paleta del sitio); si no existe, placeholder
 $logoFile = dirname(__DIR__) . '/assets/img/logo.png';
@@ -85,30 +82,7 @@ $langUrl = (function () {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS -->
-    <script src="<?= e($twSource) ?>"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        navy:     '#1E3A5F',
-                        navydark: '#16293F',
-                        gold:     '#C9A227',
-                        golddark: '#A8861E',
-                        nude:     '#E8D5C4',
-                        nudelight:'#F5EDE4',
-                        page:     '#FAF7F2',
-                        bluelight:'#2E5E9E',
-                    },
-                    fontFamily: {
-                        display: ['"Playfair Display"', 'Georgia', 'serif'],
-                        sans:    ['Montserrat', 'system-ui', 'sans-serif'],
-                    },
-                },
-            },
-        };
-    </script>
+    <link rel="stylesheet" href="<?= e(asset('css/tailwind.css') . '?v=' . filemtime($tailwindCssPath)) ?>">
     <link rel="stylesheet" href="<?= asset('css/styles.css') ?>">
 </head>
 <body class="bg-page text-navy font-sans antialiased min-h-screen flex flex-col">

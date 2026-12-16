@@ -43,14 +43,13 @@ git push -u origin main
 
 ## Parte 2 — Hosting PHP gratuito (opciones recomendadas)
 
-| Hosting | PHP | MySQL/PHP | Dominio | Nota |
-|---------|-----|-----------|---------|------|
-| [InfinityFree](https://infinityfree.com) | ✅ 8.x | ✅ | gratis `.cc` | El más estable para empezar |
-| [AwardSpace](https://www.awardspace.com) | ✅ | ✅ | 1 gratis | Panel sencillo |
-| [000webhost](https://000webhost.com) | ✅ | ✅ | gratis | de Hostinger |
+Como opción inicial, [InfinityFree](https://www.infinityfree.com/) anuncia PHP
+8.4, subdominios y SSL gratuitos. Antes de subir el sitio, confirma con el
+proveedor que `cURL` esté habilitado y que permita conexiones HTTPS salientes a
+Supabase; la aplicación necesita ambas cosas para funcionar.
 
 > ⚠️ **Importante:** este sitio no usa MySQL local (usa Supabase por API REST),
-> así que cualquier hosting PHP con `cURL` activado sirve. Todos los anteriores lo incluyen.
+> por lo que necesita hosting PHP con `cURL` y acceso HTTPS saliente.
 
 ### 2.1 Pasos generales (aplica a cualquier hosting)
 
@@ -58,18 +57,26 @@ git push -u origin main
 2. **Subir archivos:** ve al *File Manager* del panel → carpeta `public_html/`
    → sube **todo el contenido** del proyecto (zip → Upload → Extract).
    - No subas: `.git/`, `docs/`, `database/` (opcional), `.env` (lo creas en el hosting).
-3. **Crear el `.env`** en `public_html/` con tus claves de Supabase y la URL real:
+3. **Compilar Tailwind antes de subir** (en tu PC, desde la carpeta del proyecto):
+   ```powershell
+   npm install
+   npm run build:css
+   ```
+   Sube el archivo generado `assets/css/tailwind.css`.
+4. **Configurar las variables de entorno** en el panel del hosting, si lo permite:
    ```env
    SUPABASE_URL=https://TU-PROYECTO.supabase.co
-   SUPABASE_ANON_KEY=eyJ...
-   SUPABASE_SERVICE_KEY=eyJ...
+   SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   SUPABASE_SERVICE_KEY=sb_secret_...
    SITE_URL=https://TU-DOMINIO.com
    OPTICA_WHATSAPP=573000000000
    ... (resto de datos de la óptica)
    ```
-4. **Verificar PHP:** algunos hostings tienen `php.ini` propio; comprueba que
-   `curl` esté habilitado (viene activado por defecto).
-5. **Probar:** abre `https://TU-DOMINIO.com/index.php`.
+   Si el hosting no ofrece variables de entorno, coloca `.env` en la carpeta
+   raíz del sitio; `.htaccess` bloquea su lectura desde el navegador.
+5. **Verificar PHP:** comprueba que `curl` esté habilitado y que las llamadas
+   HTTPS a Supabase funcionen.
+6. **Probar:** abre `https://TU-DOMINIO.com/index.php`.
 
 ---
 
