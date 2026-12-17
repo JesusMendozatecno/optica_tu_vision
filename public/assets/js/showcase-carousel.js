@@ -1,8 +1,14 @@
 /**
  * Carrusel de productos del inicio.
- * Se mueve solo cada pocos segundos (como las fotos de presentación)
- * y tiene dos botones a los lados para moverlo manualmente.
- * También permite deslizar con el dedo en móvil.
+ * Movimiento continuo e infinito: al llegar al final no salta al principio,
+ * sigue mostrando los productos de forma fluida. Para eso se clona la lista
+ * completa una vez al inicio y otra vez al final; cuando la posición queda
+ * fuera de la zona central se reposiciona con un cambio instantáneo que es
+ * visualmente idéntico (el contenido de los clones es una copia exacta),
+ * así que no se percibe ningún salto brusco.
+ *
+ * Se mueve solo cada pocos segundos, tiene dos botones a los lados
+ * y permite deslizar con el dedo en móvil.
  */
 (function () {
     'use strict';
@@ -10,61 +16,123 @@
     document.querySelectorAll('[data-showcase-carousel]').forEach(function (carousel) {
         var viewport = carousel.querySelector('.featured-showcase-viewport');
         var track = carousel.querySelector('.featured-showcase-track');
-        var slides = track ? Array.prototype.slice.call(track.children) : [];
         var previousButton = carousel.querySelector('[data-showcase-previous]');
         var nextButton = carousel.querySelector('[data-showcase-next]');
 
-        if (!viewport || !track || slides.length < 2) return;
+        if (!viewport || !track) return;
 
-        var index = 0;
-        var rotationTimer = null;
+        var originals = Array.prototype.slice.call(track.children);
+        var count = originals.length;
+        if (count < 2) return;
+
         var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        var maxOffset = function () {
-            return Math.max(0, track.scrollWidth - viewport.clientWidth);
+        // --- Clones: una copia completa al inicio y otra al final ---
+        // (son copias exactas: al cambiar de una a otra no se nota el cambio)
+        var stripIds = function (root) {
+            if (root.id) root.removeAttribute('id');
+            Array.prototype.forEach.call(root.querySelectorAll('[id]'), function (el) {
+                el.removeAttribute('id');
+            });
         };
+        var frontClones = document.createDocumentFragment();
+        originals.forEach(function (slide) {
+            var clone = slide.cloneNode(true);
+            stripIds(clone);
+            frontClones.appendChild(clone);
+        });
+        track.insertBefore(frontClones, track.firstChild);
+        originals.forEach(function (slide) {
+            var clone = slide.cloneNode(true);
+            stripIds(clone);
+            track.appendChild(clone);
+        });
 
-        // Desplazamiento de una diapositiva (limitado al final del carrusel)
-        var offsetFor = function (i) {
-            return Math.min(slides[i].offsetLeft, maxOffset());
-        };
+        // --- Métricas (se recalculan al cambiar el tamaño) ---
+        var step = 0;      // desplazamiento por diapositiva
+        var period = 0;    // ancho de una vuelta completa (count diapositivas)
+        var validMax = 0;  // posición máxima con contenido a la derecha
+        var realMax = 0;   // recorrido útil sin clones (0 = no se mueve)
+        var pos = 0;       // posición lógica actual
+        var animating = false;
+        var queue = [];    // movimientos pedidos durante una animación
+        var finishTimer = null;
+        var rotationTimer = null;
 
-        // Primer índice que llega al final visible: a partir de ahí se reinicia
-        var lastVisibleIndex = function () {
-            var max = maxOffset();
-            for (var i = 0; i < slides.length; i++) {
-                if (offsetFor(i) >= max - 1) return i;
-            }
-            return slides.length - 1;
-        };
-
-        var showSlide = function (i, animate) {
-            index = i;
+        var applyTransform = function (p, animate) {
             if (!animate || reducedMotion) {
                 track.style.transition = 'none';
             }
-            track.style.transform = 'translate3d(' + (-offsetFor(index)) + 'px, 0, 0)';
+            track.style.transform = 'translate3d(' + (-p) + 'px, 0, 0)';
             if (!animate || reducedMotion) {
                 void track.offsetHeight; // fuerza el reflow para aplicar sin animación
                 track.style.transition = '';
             }
         };
 
-        var goTo = function (direction) {
-            var last = lastVisibleIndex();
-            var next = index + direction;
-            var animate = true;
-
-            if (next > last) {
-                next = 0;
-                animate = false; // llegó al final: vuelve al inicio de un salto
-            } else if (next < 0) {
-                next = last;
-                animate = false; // retrocedió del inicio: va a la última vista
-            }
-
-            showSlide(next, animate);
+        var measure = function () {
+            step = originals[1].offsetLeft - originals[0].offsetLeft;
+            var last = originals[count - 1];
+            var realSpan = last.offsetLeft + last.offsetWidth - originals[0].offsetLeft;
+            realMax = Math.max(0, Math.round(realSpan - viewport.clientWidth));
+            period = count * step;
+            validMax = Math.max(0, track.scrollWidth - viewport.clientWidth);
         };
+
+        // Zona central permitida: [period, 2 * period]. Cualquier posición de
+        // esa zona ± una vuelta sigue siendo válida y visualmente idéntica.
+        var snapIntoZone = function () {
+            if (pos > 2 * period) {
+                pos -= period;
+                applyTransform(pos, false);
+            } else if (pos < period) {
+                pos += period;
+                applyTransform(pos, false);
+            }
+        };
+
+        var finish = function () {
+            if (!animating) return;
+            animating = false;
+            window.clearTimeout(finishTimer);
+            snapIntoZone();
+            if (queue.length) doMove(queue.shift());
+        };
+
+        var doMove = function (direction) {
+            if (realMax <= 0 || step <= 0) return;
+
+            var target = pos + direction * step;
+            // Defensa: mantenerse dentro del contenido disponible.
+            if (target < 0) target = 0;
+            if (target > validMax) target = validMax;
+
+            pos = target;
+            animating = true;
+            applyTransform(pos, true);
+
+            if (reducedMotion) {
+                finish(); // sin transición: el reposicionamiento es inmediato
+            } else {
+                window.clearTimeout(finishTimer);
+                finishTimer = window.setTimeout(finish, 800);
+            }
+        };
+
+        var requestMove = function (direction) {
+            if (realMax <= 0 || step <= 0) return;
+            if (animating) {
+                if (queue.length < 3) queue.push(direction);
+                return;
+            }
+            doMove(direction);
+        };
+
+        track.addEventListener('transitionend', function (event) {
+            if (event.target === track && event.propertyName === 'transform') {
+                finish();
+            }
+        });
 
         // --- Rotación automática (como las fotos de presentación) ---
         var stopRotation = function () {
@@ -77,26 +145,26 @@
             if (reducedMotion || document.hidden || carousel.matches(':hover') || carousel.contains(document.activeElement)) {
                 return;
             }
-            rotationTimer = window.setInterval(function () { goTo(1); }, 4500);
+            rotationTimer = window.setInterval(function () { requestMove(1); }, 4500);
         };
 
         // --- Botones a los lados ---
         if (previousButton) {
             previousButton.addEventListener('click', function () {
-                goTo(-1);
+                requestMove(-1);
                 startRotation();
             });
         }
         if (nextButton) {
             nextButton.addEventListener('click', function () {
-                goTo(1);
+                requestMove(1);
                 startRotation();
             });
         }
 
         // --- Ocultar botones si no hay nada que mover ---
         var updateArrows = function () {
-            var display = maxOffset() > 0 ? '' : 'none';
+            var display = realMax > 0 ? '' : 'none';
             if (previousButton) previousButton.style.display = display;
             if (nextButton) nextButton.style.display = display;
         };
@@ -123,7 +191,7 @@
             var delta = event.changedTouches[0].clientX - touchStartX;
             touchStartX = null;
             if (Math.abs(delta) < 40) return;
-            goTo(delta < 0 ? 1 : -1);
+            requestMove(delta < 0 ? 1 : -1);
             startRotation();
         }, { passive: true });
 
@@ -132,13 +200,26 @@
         window.addEventListener('resize', function () {
             window.clearTimeout(resizeTimer);
             resizeTimer = window.setTimeout(function () {
-                var last = lastVisibleIndex();
-                showSlide(Math.min(index, last), false);
+                animating = false;
+                queue.length = 0;
+                window.clearTimeout(finishTimer);
+                measure();
+                // Recolocar sobre la nueva cuadrícula dentro de la zona central.
+                var p = Math.round(pos / step) * step;
+                while (p > 2 * period) p -= period;
+                while (p < period) p += period;
+                if (p > validMax) p = validMax;
+                if (p < 0) p = 0;
+                pos = p;
+                applyTransform(pos, false);
                 updateArrows();
             }, 150);
         });
 
-        showSlide(0, false);
+        // --- Arranque ---
+        measure();
+        pos = period; // primera vista (los clones del inicio son idénticos)
+        applyTransform(pos, false);
         updateArrows();
         startRotation();
     });
