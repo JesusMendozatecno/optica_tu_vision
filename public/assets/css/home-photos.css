@@ -2,6 +2,7 @@
    Fotos reales en el inicio (Óptica Tu Visión)
    1) Paneles de "Promociones vigentes" — una foto por panel.
    2) Sección "¿Listo para ahorrar?" — foto como fondo.
+   3) Sección "Categorías" — una foto por panel.
    ============================================================ */
 
 /* ---------- 1) Promociones vigentes ---------- */
@@ -44,6 +45,19 @@
     .home-promotion-art--photo::after {
         background: linear-gradient(180deg, rgba(16, 44, 88, 0) 55%, rgba(16, 44, 88, .45) 100%);
     }
+}
+
+/* ---------- 3) Categorías: foto real en cada panel ---------- */
+
+/* La foto cubre todo el área de arte (reemplaza al SVG) */
+.home-category-art--photo {
+    background: #F8FAFE;
+}
+
+/* Sin mezcla multiply: las fotos se ven con sus colores reales */
+.home-category-art--photo img {
+    mix-blend-mode: normal;
+    object-position: center;
 }
 
 /* ---------- 2) Sección "¿Listo para ahorrar en tus lentes?" ---------- */
