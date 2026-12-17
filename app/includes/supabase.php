@@ -63,8 +63,19 @@ function supabase_request(
         $headers[] = 'Prefer: return=representation';
     }
 
+    $caBundle = env('CURL_CA_BUNDLE', (string) ini_get('curl.cainfo'));
+    if ($caBundle === '' && !empty($_SERVER['DOCUMENT_ROOT'])) {
+        $xamppBundle = dirname(rtrim((string) $_SERVER['DOCUMENT_ROOT'], '\\/'))
+            . DIRECTORY_SEPARATOR . 'apache'
+            . DIRECTORY_SEPARATOR . 'bin'
+            . DIRECTORY_SEPARATOR . 'curl-ca-bundle.crt';
+        if (is_readable($xamppBundle)) {
+            $caBundle = $xamppBundle;
+        }
+    }
+
     $ch = curl_init();
-    curl_setopt_array($ch, [
+    $curlOptions = [
         CURLOPT_URL            => $url,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT        => 20,
@@ -72,7 +83,11 @@ function supabase_request(
         CURLOPT_CUSTOMREQUEST  => strtoupper($method),
         CURLOPT_HTTPHEADER     => $headers,
         CURLOPT_SSL_VERIFYPEER => true,
-    ]);
+    ];
+    if ($caBundle !== '') {
+        $curlOptions[CURLOPT_CAINFO] = $caBundle;
+    }
+    curl_setopt_array($ch, $curlOptions);
     if ($body !== null) {
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_UNICODE));
     }
@@ -92,7 +107,7 @@ function supabase_request(
     $error = null;
     if (!$ok) {
         // Supabase devuelve { "message": ..., "code": ..., "details": ... }
-        $error = $decoded['message'] ?? $decoded['error_description'] ?? $decoded['error'] ?? ('HTTP ' . $status);
+        $error = $decoded['message'] ?? $decoded['error_description'] ?? $decoded['error'] ?? $decoded['msg'] ?? ('HTTP ' . $status);
         if (is_array($error)) {
             $error = json_encode($error, JSON_UNESCAPED_UNICODE);
         }
@@ -151,6 +166,7 @@ function auth_login(string $email, string $password): array
     ]);
     return [
         'ok'      => $res['ok'],
+        'status'  => $res['status'],         // HTTP real (sin esto, todo fallo parecía "status 0" = error de red)
         'session' => $res['data'] ?? null,   // access_token, refresh_token, user
         'error'   => $res['error'],
     ];
@@ -202,6 +218,14 @@ function fetch_profile(string $userId, ?string $token = null): array
 function auth_error_message(?string $error): string
 {
     $raw = (string) $error;
+    if (
+        stripos($raw, 'Error de red') !== false
+        || stripos($raw, 'SSL certificate') !== false
+        || stripos($raw, 'OpenSSL verify result') !== false
+        || stripos($raw, 'unable to get local issuer certificate') !== false
+    ) {
+        return t('err_auth_connection', 'No se pudo conectar con Supabase. Inténtalo nuevamente en unos minutos.');
+    }
     if (
         stripos($raw, 'already registered') !== false
         || stripos($raw, 'already exists') !== false

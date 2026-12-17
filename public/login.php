@@ -10,7 +10,8 @@ if (is_logged_in()) {
     redirect(has_role('empleado', 'superadmin') ? BASE_URL . '/panel/index.php' : BASE_URL . '/index.php');
 }
 
-$errors = [];
+$errors    = [];
+$authDebug = null; // error real de Supabase para mostrarlo en la consola del navegador
 
 // --- Límite de intentos (fuerza bruta básica) ---
 $attempts = $_SESSION['login_attempts'] ?? ['count' => 0, 'until' => 0];
@@ -56,14 +57,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$blocked) {
                     : BASE_URL . '/index.php');
             }
 
-            // Credenciales inválidas → contar intento
-            $attempts['count'] = ($attempts['count'] ?? 0) + 1;
-            if ($attempts['count'] >= 5) {
-                $attempts = ['count' => 0, 'until' => time() + 60];
-            }
-            $_SESSION['login_attempts'] = $attempts;
+            $status = (int) ($result['status'] ?? 0);
+            $authDebug = [
+                'context' => 'login',
+                'status'  => $status,
+                'error'   => (string) ($result['error'] ?? 'unknown error'),
+            ];
+            if ($status === 0 || $status >= 500) {
+                error_log(
+                    'Supabase login failed (HTTP ' . $status . '): '
+                    . ($result['error'] ?? 'unknown error')
+                );
+                $errors[] = t('err_auth_connection');
+            } else {
+                // Credenciales inválidas → contar intento
+                $attempts['count'] = ($attempts['count'] ?? 0) + 1;
+                if ($attempts['count'] >= 5) {
+                    $attempts = ['count' => 0, 'until' => time() + 60];
+                }
+                $_SESSION['login_attempts'] = $attempts;
 
-            $errors[] = t('err_credentials');
+                $errors[] = t('err_credentials');
+            }
         }
     }
 }
@@ -100,6 +115,11 @@ include dirname(__DIR__) . '/app/includes/header.php';
                         <?php foreach ($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?>
                     </ul>
                 </div>
+                <?php if ($authDebug !== null): ?>
+                    <script>
+                        console.error('[Óptica Tu Visión] Error real de autenticación:', <?= json_encode($authDebug, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                    </script>
+                <?php endif; ?>
             <?php endif; ?>
 
             <form method="post" action="" novalidate>

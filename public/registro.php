@@ -11,7 +11,8 @@ if (is_logged_in()) {
     redirect(BASE_URL . '/index.php');
 }
 
-$errors = [];
+$errors    = [];
+$authDebug = null; // error real de Supabase para mostrarlo en la consola del navegador
 
 // --- Procesar formulario ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -86,7 +87,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             } else {
                 $authError = auth_error_message($result['error']);
-                if ($authError === t('err_generic')) {
+                $authDebug = [
+                    'context' => 'registro',
+                    'status'  => (int) ($result['status'] ?? 0),
+                    'error'   => (string) ($result['error'] ?? 'unknown error'),
+                ];
+                if (($result['status'] ?? 0) === 0 || ($result['status'] ?? 0) >= 500) {
                     error_log(
                         'Supabase signup failed (HTTP ' . ($result['status'] ?? 'unknown') . '): '
                         . ($result['error'] ?? 'unknown error')
@@ -127,6 +133,11 @@ include dirname(__DIR__) . '/app/includes/header.php';
                         <?php foreach ($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?>
                     </ul>
                 </div>
+                <?php if ($authDebug !== null): ?>
+                    <script>
+                        console.error('[Óptica Tu Visión] Error real de autenticación:', <?= json_encode($authDebug, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                    </script>
+                <?php endif; ?>
             <?php endif; ?>
 
             <form method="post" action="" data-register-form
