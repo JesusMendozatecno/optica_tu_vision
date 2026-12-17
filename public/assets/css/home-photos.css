@@ -3,6 +3,7 @@
    1) Paneles de "Promociones vigentes" — una foto por panel.
    2) Sección "¿Listo para ahorrar?" — foto como fondo.
    3) Sección "Categorías" — una foto por panel.
+   4) Aviso "Conoce nuestra óptica" del hero — al lado derecho.
    ============================================================ */
 
 /* ---------- 1) Promociones vigentes ---------- */
@@ -58,6 +59,20 @@
 .home-category-art--photo img {
     mix-blend-mode: normal;
     object-position: center;
+}
+
+/* ---------- 4) Aviso "Conoce nuestra óptica" del carrusel del hero ---------- */
+/* Se muestra en el lado derecho de la foto (antes estaba a la izquierda) */
+.home-hero-photo-label {
+    right: clamp(16px, 3vw, 40px);
+    left: auto;
+}
+
+@media (max-width: 760px) {
+    .home-hero-photo-label {
+        right: 18px;
+        left: auto;
+    }
 }
 
 /* ---------- 2) Sección "¿Listo para ahorrar en tus lentes?" ---------- */
