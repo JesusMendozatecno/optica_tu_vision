@@ -52,7 +52,7 @@
 .home-signup-card {
     background:
         linear-gradient(100deg, rgba(10, 37, 80, .30) 0%, rgba(10, 37, 80, .74) 42%, rgba(10, 37, 80, .94) 74%),
-        url("../img/promotions/promo-accesorios.jpg") center / cover no-repeat,
+        url("../img/promotions/cta-ahorrar.jpg") center / cover no-repeat,
         linear-gradient(112deg, #0A2550, #102F62 62%, #0A2349);
 }
 
@@ -72,7 +72,7 @@
     .home-signup-card {
         background:
             linear-gradient(180deg, rgba(10, 37, 80, .30) 0%, rgba(10, 37, 80, .55) 34%, rgba(10, 37, 80, .93) 62%),
-            url("../img/promotions/promo-accesorios.jpg") center / cover no-repeat,
+            url("../img/promotions/cta-ahorrar.jpg") center / cover no-repeat,
             linear-gradient(112deg, #0A2550, #102F62 62%, #0A2349);
     }
 }
