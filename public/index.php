@@ -7,6 +7,7 @@
 
 require_once dirname(__DIR__) . '/app/includes/bootstrap.php';
 require_once dirname(__DIR__) . '/app/includes/catalog.php';
+require_once dirname(__DIR__) . '/app/includes/promo-modal.php';
 
 $pageTitle  = OPTICA_NAME . ' — ' . t('hero_title');
 $activePage = 'home';
@@ -68,6 +69,10 @@ $directionsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' . $mapQue
 
 include dirname(__DIR__) . '/app/includes/header.php';
 ?>
+
+<link rel="stylesheet" href="<?= e(asset('css/promo-modal.css') . '?v=' . filemtime(__DIR__ . '/assets/css/promo-modal.css')) ?>">
+
+<?php promo_modal_render(); ?>
 
 <!-- ===== HERO publicitario (auto-ajustable) ===== -->
 <section class="hero-gradient overflow-hidden">
@@ -286,4 +291,5 @@ include dirname(__DIR__) . '/app/includes/header.php';
     </div>
 </section>
 
+<script src="<?= e(asset('js/promo-modal.js') . '?v=' . filemtime(__DIR__ . '/assets/js/promo-modal.js')) ?>"></script>
 <?php include dirname(__DIR__) . '/app/includes/footer.php'; ?>

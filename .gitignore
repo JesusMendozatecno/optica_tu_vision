@@ -36,3 +36,6 @@ database/backups/
 # --- Archivos del usuario (logo real, fotos de productos) ---
 /assets/img/user/*
 !/assets/img/user/.gitkeep
+
+# --- Diseños de la ventana modal promocional (datos locales del panel) ---
+/app/data/

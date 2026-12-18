@@ -85,6 +85,7 @@ function panel_nav_items(): array
         ['key' => 'cupones',    'icon' => '🎟️', 'label' => 'Cupones',     'url' => BASE_URL . '/panel/cupones.php',   'roles' => ['empleado', 'superadmin']],
         ['key' => 'descuentos', 'icon' => '💰', 'label' => 'Descuentos',  'url' => BASE_URL . '/panel/descuentos.php','roles' => ['superadmin']],
         ['key' => 'promociones','icon' => '📣', 'label' => 'Promociones', 'url' => BASE_URL . '/panel/promociones.php','roles' => ['superadmin']],
+        ['key' => 'promo-ventana','icon' => '🖼️', 'label' => 'Ventana promo', 'url' => BASE_URL . '/panel/promo-ventana.php','roles' => ['superadmin']],
         ['key' => 'resenas',    'icon' => '⭐', 'label' => 'Reseñas',     'url' => BASE_URL . '/panel/resenas.php',   'roles' => ['empleado', 'superadmin']],
         ['key' => 'clientes',   'icon' => '👥', 'label' => 'Clientes',    'url' => BASE_URL . '/panel/clientes.php',  'roles' => ['empleado', 'superadmin']],
         ['key' => 'mensajes',   'icon' => '✉️', 'label' => 'Mensajes',    'url' => BASE_URL . '/panel/mensajes.php',  'roles' => ['empleado', 'superadmin']],
