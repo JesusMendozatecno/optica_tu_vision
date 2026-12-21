@@ -22,12 +22,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        if (SUPABASE_URL === '') {
+        if (
+            SUPABASE_URL === ''
+            || (SUPABASE_PUBLISHABLE_KEY === '' && SUPABASE_ANON_KEY === '')
+        ) {
             $errors[] = t('err_not_config');
         } else {
             // Nota: Supabase responde OK aunque el correo no exista (por seguridad)
-            auth_recover($email, SITE_URL . '/login.php');
-            $sent = true;
+            $result = auth_recover($email, SITE_URL . '/login.php');
+            if ($result['ok']) {
+                $sent = true;
+            } else {
+                $status = (int) ($result['status'] ?? 0);
+                $errors[] = $status === 0 || $status >= 500
+                    ? t('err_auth_connection')
+                    : auth_error_message($result['error']);
+                if ($status === 0 || $status >= 500) {
+                    error_log(
+                        'Supabase password recovery failed (HTTP ' . $status . '): '
+                        . ($result['error'] ?? 'unknown error')
+                    );
+                }
+            }
         }
     }
 }
@@ -42,7 +58,8 @@ include dirname(__DIR__) . '/app/includes/header.php';
     <div class="max-w-md mx-auto px-4">
 
         <div class="text-center mb-6">
-            <img src="<?= asset('img/logo-placeholder.svg') ?>" alt="<?= e(OPTICA_NAME) ?>" class="h-12 mx-auto mb-3">
+            <?php $logoFile = __DIR__ . '/assets/img/logo.png'; ?>
+            <img src="<?= e(asset('img/logo.png') . (is_file($logoFile) ? '?v=' . filemtime($logoFile) : '')) ?>" alt="<?= e(OPTICA_NAME) ?>" class="h-12 mx-auto mb-3">
             <h1 class="font-display text-2xl sm:text-3xl font-bold text-navy">🔑 <?= t('recover_title') ?></h1>
             <div class="gold-rule mt-3 mx-auto"></div>
         </div>

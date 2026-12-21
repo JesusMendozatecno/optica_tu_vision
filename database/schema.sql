@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   description_es  TEXT,
   description_en  TEXT,
   price           NUMERIC(12,2) NOT NULL CHECK (price >= 0),
-  discount_price  NUMERIC(12,2) CHECK (discount_price IS NULL OR discount_price < price),
+  discount_price  NUMERIC(12,2) CHECK (discount_price IS NULL OR discount_price < price), -- Legado; los descuentos se calculan desde admin_discounts
   image_url       VARCHAR(500),
   stock           INTEGER NOT NULL DEFAULT 0,
   featured        BOOLEAN NOT NULL DEFAULT FALSE,
@@ -121,11 +121,23 @@ CREATE TABLE IF NOT EXISTS public.admin_discounts (
   discount_type   VARCHAR(10) NOT NULL CHECK (discount_type IN ('percent','fixed')),
   discount_value  NUMERIC(12,2) NOT NULL CHECK (discount_value > 0),
   product_id      INTEGER REFERENCES public.products(id) ON DELETE CASCADE, -- NULL = catálogo completo
+  applies_to_all  BOOLEAN NOT NULL DEFAULT TRUE,
   starts_at       TIMESTAMPTZ,
   expires_at      TIMESTAMPTZ,
   active          BOOLEAN NOT NULL DEFAULT TRUE,
   created_by      UUID REFERENCES public.profiles(id),
   created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.admin_discounts
+  ADD COLUMN IF NOT EXISTS applies_to_all BOOLEAN NOT NULL DEFAULT TRUE;
+
+-- Productos incluidos en cada descuento del superadmin.
+-- product_id en admin_discounts se conserva para compatibilidad con descuentos anteriores.
+CREATE TABLE IF NOT EXISTS public.admin_discount_products (
+  discount_id  INTEGER NOT NULL REFERENCES public.admin_discounts(id) ON DELETE CASCADE,
+  product_id   INTEGER NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
+  PRIMARY KEY (discount_id, product_id)
 );
 
 -- ------------------------------------------------------------
@@ -152,6 +164,7 @@ CREATE INDEX IF NOT EXISTS idx_coupons_code       ON public.coupons(code);
 CREATE INDEX IF NOT EXISTS idx_redemptions_user   ON public.coupon_redemptions(user_id);
 CREATE INDEX IF NOT EXISTS idx_promotions_active  ON public.promotions(active, starts_at, expires_at);
 CREATE INDEX IF NOT EXISTS idx_discounts_active   ON public.admin_discounts(active);
+CREATE INDEX IF NOT EXISTS idx_discount_products_product ON public.admin_discount_products(product_id);
 
 -- ============================================================
 -- TRIGGER: updated_at automático

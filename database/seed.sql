@@ -31,7 +31,7 @@ FROM (VALUES
   ('graduados', 'Armazón Clásico Dorado', 'VistaLuxe',
    'Armazón metálico con acabado dorado, estilo elegante y liviano. Incluye estuche premium.',
    'Metallic frame with gold finish, elegant and lightweight. Includes premium case.',
-   189000::numeric, 149000::numeric, 'assets/img/products/armazon-rosa-caja.jpg', 25, TRUE),
+   189000::numeric, NULL, 'assets/img/products/armazon-rosa-caja.jpg', 25, TRUE),
   ('graduados', 'Armazón Ultraliviano AirFlex', 'AirFlex',
    'Material flex ultraliviano de 12 gramos, ideal para uso prolongado todo el día.',
    'Ultra-lightweight flex material at 12 grams, ideal for all-day use.',
@@ -43,7 +43,7 @@ FROM (VALUES
   ('graduados', 'Armazón Redondo Vintage', 'RetroOptics',
    'Estilo retro redondo con detalles dorados. Tendencia 2026.',
    'Retro round style with gold details. 2026 trend.',
-   175000::numeric, 139000::numeric, 'assets/img/products/armazon-humo-caja.jpg', 15, FALSE),
+   175000::numeric, NULL, 'assets/img/products/armazon-humo-caja.jpg', 15, FALSE),
   ('graduados', 'Armazón Infantil Flexible', 'KidVision',
    'Armazo flexible y resistente para niños, con silicona hipoalergénica.',
    'Flexible and durable frame for kids with hypoallergenic silicone.',
@@ -51,7 +51,7 @@ FROM (VALUES
   ('graduados', 'Armazón Ejecutivo Titanio', 'ProFrame',
    'Titanio de grado médico, bisagras reforzadas y diseño ejecutivo.',
    'Medical-grade titanium, reinforced hinges and executive design.',
-   289000::numeric, 245000::numeric, 'assets/img/products/armazon-gris-humo.jpg', 8, FALSE),
+   289000::numeric, NULL, 'assets/img/products/armazon-gris-humo.jpg', 8, FALSE),
 
   -- ===== LENTES DE SOL (2) =====
   ('sol', 'Lente Solar Oversize', 'UrbanShade',
@@ -61,7 +61,7 @@ FROM (VALUES
   ('sol', 'Lente Deportivo Pro', 'SportOptic',
    'Diseño envolvente antideslizante, ideal para ciclismo y running.',
    'Wraparound non-slip design, ideal for cycling and running.',
-   198000::numeric, 165000::numeric, 'assets/img/products/solar-clipon-negro.jpg', 10, FALSE),
+   198000::numeric, NULL, 'assets/img/products/solar-clipon-negro.jpg', 10, FALSE),
 
   -- ===== LENTES DE CONTACTO (0 — sin datos reales aún) =====
 

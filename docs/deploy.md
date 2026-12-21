@@ -54,27 +54,27 @@ Supabase; la aplicación necesita ambas cosas para funcionar.
 ### 2.1 Pasos generales (aplica a cualquier hosting)
 
 1. **Crear cuenta** y elegir un plan gratis.
-2. **Subir archivos:** ve al *File Manager* del panel → carpeta raíz del sitio
-   (`htdocs/` o `public_html/`) → sube y extrae el ZIP del proyecto.
-   - Mantén `.htaccess`, `app/` y `public/` en esa raíz.
-   - No subas `.git/`, `node_modules/` ni el archivo local `.env`.
-3. **Compilar Tailwind antes de subir** (en tu PC, desde la carpeta del proyecto):
-   ```powershell
-   npm install
-   npm run build:css
-   ```
-   Sube el archivo generado `public/assets/css/tailwind.css`.
-4. **Configurar las variables de entorno** en el panel del hosting, si lo permite:
+2. **Subir archivos:** extrae el paquete de despliegue dentro de `htdocs/` o
+   `public_html/`, conservando `.htaccess`, `app/` y `public/` en la raíz.
+   El proyecto es PHP dinámico; no necesita compilación de frontend. La carpeta
+   `dist/` ya contiene el paquete listo para subir a `htdocs/` (sin `.env`,
+   `.git/`, `node_modules/`, `database/`, `docs/` ni archivos de desarrollo).
+3. **Configurar Supabase:** copia `.env.example` a `.env` en la raíz del sitio y
+   completa las variables desde el panel de Supabase:
    ```env
    SUPABASE_URL=https://TU-PROYECTO.supabase.co
    SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-   SUPABASE_SERVICE_KEY=sb_secret_...
-   SITE_URL=https://TU-DOMINIO.com
-   OPTICA_WHATSAPP=573000000000
+   SUPABASE_SERVICE_KEY=sb_secret_... # solo servidor; nunca usar en el navegador
+   SITE_URL= # opcional; vacío detecta dominio, HTTPS y subcarpeta actuales
+   OPTICA_WHATSAPP=573138297525
    ... (resto de datos de la óptica)
    ```
    Si el hosting no ofrece variables de entorno, coloca `.env` en la carpeta
-   raíz del sitio; `.htaccess` bloquea su lectura desde el navegador.
+   raíz del sitio; `.htaccess` bloquea su lectura desde el navegador. La clave
+   publicable se usa para funciones públicas; la clave secreta es únicamente
+   para operaciones administrativas desde PHP.
+4. **CSS:** `public/assets/css/tailwind.css` ya está generado. Solo necesitas
+   ejecutar `npm run build:css` si modificas clases Tailwind en el futuro.
 5. **Verificar PHP:** comprueba que `curl` esté habilitado y que las llamadas
    HTTPS a Supabase funcionen.
 6. **Probar:** abre `https://TU-DOMINIO.com/index.php`.
@@ -93,7 +93,7 @@ Supabase; la aplicación necesita ambas cosas para funcionar.
 
 ## Parte 4 — Después de desplegar (checklist)
 
-- [ ] `SITE_URL` en `.env` = URL real del sitio (ej: `https://tudominio.com`)
+- [ ] La URL del sitio se detecta automáticamente (ignora `SITE_URL` del `.env`)
 - [ ] En Supabase → **Authentication → URL Configuration**:
   - Site URL = tu dominio real
   - Redirect URLs = `https://tudominio.com/*`
@@ -133,4 +133,4 @@ git push
 | 500 Internal Server Error | Pide al hosting ver `error_log`; casi siempre es PHP o permisos |
 | Los rewrites no funcionan (404 en robots.txt) | Comprueba que `.htaccess` esté en `public_html/` y `mod_rewrite` activo |
 | Registro falla | Revisa las URLs en Supabase → Authentication → URL Configuration |
-| QR apunta a localhost | Regenera el QR con la URL real desde `qr.php` |
+| QR apunta a una URL anterior | Deja `SITE_URL` vacío y vuelve a generar el QR desde `qr.php` |

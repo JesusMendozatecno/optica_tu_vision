@@ -9,7 +9,7 @@
 /* ---------- 1) Promociones vigentes ---------- */
 
 .home-promotion-art--photo {
-    background: #0E2450;
+    background: #00657E;
 }
 
 /* Oculta el círculo decorativo cuando hay foto */
@@ -38,13 +38,13 @@
     inset: 0;
     z-index: 2;
     pointer-events: none;
-    background: linear-gradient(90deg, rgba(16, 44, 88, .5) 0%, rgba(16, 44, 88, 0) 38%);
+    background: linear-gradient(90deg, rgba(0, 127, 157, .5) 0%, rgba(0, 127, 157, 0) 38%);
 }
 
 @media (max-width: 560px) {
     /* En móvil el arte queda arriba: fundido desde abajo hacia el texto */
     .home-promotion-art--photo::after {
-        background: linear-gradient(180deg, rgba(16, 44, 88, 0) 55%, rgba(16, 44, 88, .45) 100%);
+        background: linear-gradient(180deg, rgba(0, 127, 157, 0) 55%, rgba(0, 127, 157, .45) 100%);
     }
 }
 
@@ -80,9 +80,9 @@
 /* La foto se convierte en el fondo de la tarjeta */
 .home-signup-card {
     background:
-        linear-gradient(100deg, rgba(10, 37, 80, .30) 0%, rgba(10, 37, 80, .74) 42%, rgba(10, 37, 80, .94) 74%),
+        linear-gradient(100deg, rgba(0, 101, 126, .30) 0%, rgba(0, 101, 126, .74) 42%, rgba(0, 101, 126, .94) 74%),
         url("../img/promotions/cta-ahorrar.jpg") center / cover no-repeat,
-        linear-gradient(112deg, #0A2550, #102F62 62%, #0A2349);
+        linear-gradient(112deg, #00657E, #1289A5 62%, #004C60);
 }
 
 /* Se retira el óvalo dorado para que la foto se vea completa */
@@ -100,8 +100,8 @@
     /* Móvil: la foto arriba y el texto sobre un fondo más oscuro */
     .home-signup-card {
         background:
-            linear-gradient(180deg, rgba(10, 37, 80, .30) 0%, rgba(10, 37, 80, .55) 34%, rgba(10, 37, 80, .93) 62%),
+            linear-gradient(180deg, rgba(0, 101, 126, .30) 0%, rgba(0, 101, 126, .55) 34%, rgba(0, 101, 126, .93) 62%),
             url("../img/promotions/cta-ahorrar.jpg") center / cover no-repeat,
-            linear-gradient(112deg, #0A2550, #102F62 62%, #0A2349);
+            linear-gradient(112deg, #00657E, #1289A5 62%, #004C60);
     }
 }

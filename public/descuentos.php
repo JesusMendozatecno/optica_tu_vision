@@ -84,7 +84,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
         <div class="bg-white rounded-2xl shadow-lg border border-nude p-5 text-center">
             <p class="text-3xl font-bold" style="color:#C9A227"><?= $points ?></p>
             <p class="text-sm font-semibold text-navy mt-1">⭐ <?= t('points_balance') ?></p>
-            <p class="text-xs mt-1" style="color:rgba(30,58,95,.5)"><?= t('soon') ?></p>
+            <p class="text-xs mt-1" style="color:rgba(0, 127, 157,.5)"><?= t('soon') ?></p>
         </div>
     </div>
 </section>
@@ -122,7 +122,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
                         <?= $c['discount_type'] === 'percent' ? '-' . (0 + $c['discount_value']) . '%' : '-' . format_cop($c['discount_value']) ?>
                     </p>
 
-                    <div class="text-xs mt-3 space-y-1" style="color:rgba(30,58,95,.6)">
+                    <div class="text-xs mt-3 space-y-1" style="color:rgba(0, 127, 157,.6)">
                         <?php if ($usesLeft !== null): ?>
                             <p>👥 <?= t('coupon_uses') ?>: <strong><?= $usesLeft ?></strong></p>
                         <?php else: ?>
@@ -136,7 +136,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
                     <!-- Copiar código -->
                     <button type="button"
                             class="w-full mt-4 bg-gold text-white font-semibold text-sm py-2.5 rounded-xl hover:bg-golddark transition shadow"
-                            data-copy="<?= e($c['code']) ?>">
+                            data-copy="<?= e($c['code']) ?>" data-copied-label="<?= e(t('copied')) ?>">
                         📋 <?= t('copy_code') ?>
                     </button>
 
@@ -167,14 +167,14 @@ include dirname(__DIR__) . '/app/includes/header.php';
             ];
             foreach ($steps as $s): ?>
                 <div class="text-center relative">
-                    <div class="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl font-bold text-white shadow-lg" style="background:#1E3A5F">
+                    <div class="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl font-bold text-white shadow-lg" style="background:#007F9D">
                         <?= $s['icon'] ?>
                     </div>
                     <span class="absolute top-0 right-1/2 translate-x-9 -translate-y-1 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background:#C9A227">
                         <?= $s['n'] ?>
                     </span>
                     <h3 class="font-semibold text-navy mt-3"><?= e($s['title']) ?></h3>
-                    <p class="text-sm mt-1" style="color:rgba(30,58,95,.6)"><?= e($s['desc']) ?></p>
+                    <p class="text-sm mt-1" style="color:rgba(0, 127, 157,.6)"><?= e($s['desc']) ?></p>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -210,7 +210,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
                                         ? '-' . (0 + ($r['coupons']['discount_value'] ?? 0)) . '%'
                                         : '-' . format_cop($r['coupons']['discount_value'] ?? 0) ?>
                                 </td>
-                                <td class="px-4 py-3 text-right" style="color:rgba(30,58,95,.6)">
+                                <td class="px-4 py-3 text-right" style="color:rgba(0, 127, 157,.6)">
                                     <?= date(lang_code() === 'es' ? 'd/m/Y' : 'm/d/Y', strtotime($r['redeemed_at'])) ?>
                                 </td>
                             </tr>

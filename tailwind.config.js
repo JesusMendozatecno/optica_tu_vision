@@ -4,14 +4,14 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        navy: '#1E3A5F',
-        navydark: '#16293F',
+        navy: '#007F9D',
+        navydark: '#00657E',
         gold: '#C9A227',
         golddark: '#A8861E',
         nude: '#E8D5C4',
         nudelight: '#F5EDE4',
         page: '#FAF7F2',
-        bluelight: '#2E5E9E',
+        bluelight: '#33A0B8',
       },
       fontFamily: {
         display: ['"Playfair Display"', 'Georgia', 'serif'],

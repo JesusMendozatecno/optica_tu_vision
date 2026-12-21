@@ -61,7 +61,8 @@ y llegan a la **página principal** donde ven productos, promociones y descuento
 
    👉 Guía completa: `docs/setup-supabase.md`
 
-3. **Compilar los estilos** (requiere Node.js y npm):
+3. **Estilos:** `public/assets/css/tailwind.css` ya está incluido y listo para
+   usarse. Solo instala Node.js y recompila si modificas clases Tailwind:
 
    ```bash
    npm install

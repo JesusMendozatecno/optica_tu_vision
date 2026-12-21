@@ -14,6 +14,9 @@
 Thumbs.db
 desktop.ini
 
+# --- Paquete de despliegue generado ---
+/dist/
+
 # --- Dependencias / vendor ---
 /vendor/
 node_modules/
@@ -36,6 +39,7 @@ database/backups/
 # --- Archivos del usuario (logo real, fotos de productos) ---
 /assets/img/user/*
 !/assets/img/user/.gitkeep
+/public/assets/img/products/uploads/*
 
 # --- Diseños de la ventana modal promocional (datos locales del panel) ---
 /app/data/

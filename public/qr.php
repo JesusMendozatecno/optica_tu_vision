@@ -14,7 +14,8 @@ if (!has_role('empleado', 'superadmin')) {
     redirect(BASE_URL . '/index.php');
 }
 
-$defaultUrl = SITE_URL . '/index.php';
+$qrBaseUrl = current_site_url();
+$defaultUrl = $qrBaseUrl . '/index.php';
 
 $pageTitle  = 'Generar QR · ' . OPTICA_NAME;
 $activePage = '';
@@ -57,7 +58,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
                 </button>
             </div>
 
-            <div class="mt-6 p-4 rounded-xl text-sm" style="background:#F5EDE4;color:rgba(30,58,95,.8)">
+            <div class="mt-6 p-4 rounded-xl text-sm" style="background:#F5EDE4;color:rgba(0, 127, 157,.8)">
                 💡 <strong>Consejo:</strong> imprime el QR en una tarjeta o vinil y colócalo en el mostrador,
                 la entrada o junto a los productos destacados.
             </div>
@@ -67,11 +68,11 @@ include dirname(__DIR__) . '/app/includes/header.php';
                 <p class="text-xs font-semibold text-navy mb-2">Atajos rápidos:</p>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" class="qr-shortcut text-xs font-semibold px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-nudelight transition"
-                            data-url="<?= e(SITE_URL . '/index.php') ?>">🏠 Inicio (recomendado)</button>
+                            data-url="<?= e($qrBaseUrl . '/index.php') ?>">🏠 Inicio (recomendado)</button>
                     <button type="button" class="qr-shortcut text-xs font-semibold px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-nudelight transition"
-                            data-url="<?= e(SITE_URL . '/registro.php') ?>">🎫 Registro</button>
+                            data-url="<?= e($qrBaseUrl . '/registro.php') ?>">🎫 Registro</button>
                     <button type="button" class="qr-shortcut text-xs font-semibold px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-nudelight transition"
-                            data-url="<?= e(SITE_URL . '/catalogo.php') ?>">🛍️ Catálogo</button>
+                            data-url="<?= e($qrBaseUrl . '/catalogo.php') ?>">🛍️ Catálogo</button>
                     <button type="button" class="qr-shortcut text-xs font-semibold px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-nudelight transition"
                             data-url="<?= e(whatsapp_link()) ?>">💬 WhatsApp</button>
                 </div>
@@ -85,7 +86,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
             <div id="qrcode" class="inline-block p-4 bg-white rounded-xl border border-nude"></div>
 
             <p id="qr-caption" class="text-sm mt-4 font-semibold text-navy break-all"><?= e($defaultUrl) ?></p>
-            <p class="text-xs mt-2" style="color:rgba(30,58,95,.5)">Escanea con la cámara del celular</p>
+            <p class="text-xs mt-2" style="color:rgba(0, 127, 157,.5)">Escanea con la cámara del celular</p>
 
             <div class="mt-4 print:block hidden" style="font-family:'Playfair Display',serif">
                 <p class="text-lg font-bold text-navy">Óptica Tu Visión 👓</p>
@@ -112,7 +113,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
             text: url,
             width: 240,
             height: 240,
-            colorDark: '#1E3A5F',   // azul marino de marca
+            colorDark: '#007F9D',   // azul marino de marca
             colorLight: '#FFFFFF',
             correctLevel: QRCode.CorrectLevel.H
         });

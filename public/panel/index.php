@@ -22,11 +22,11 @@ if (is_client()) {
     ?>
 
     <!-- ===== Bienvenida ===== -->
-    <div class="rounded-3xl text-white p-6 sm:p-8 mb-6 relative overflow-hidden" style="background:linear-gradient(135deg,#1E3A5F 0%,#2E5E9E 100%)">
-        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full" style="background:rgba(201,162,39,.25)"></div>
-        <p class="text-sm uppercase tracking-wider" style="color:rgba(201,162,39,.95)">Panel del cliente</p>
+    <div class="rounded-3xl text-white p-6 sm:p-8 mb-6 relative overflow-hidden" style="background:linear-gradient(135deg,#007F9D 0%,#006E88 100%)">
+        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full" style="background:rgba(201, 162, 39,.25)"></div>
+        <p class="text-sm uppercase tracking-wider" style="color:rgba(201, 162, 39,.95)">Panel del cliente</p>
         <h2 class="font-display text-2xl sm:text-3xl font-bold mt-1 relative">👋 Hola, <?= e($user['name'] ?? 'cliente') ?></h2>
-        <p class="mt-2 max-w-2xl relative" style="color:rgba(255,255,255,.85)">
+        <p class="mt-2 max-w-2xl relative" style="color:rgba(255, 255, 255,.85)">
             Gracias por registrar tu cuenta en Óptica Tu Visión. Aquí encuentras las fotos de nuestra tienda,
             tus descuentos y todo para ahorrar en tus lentes.
         </p>
@@ -44,7 +44,7 @@ if (is_client()) {
     <div class="bg-white rounded-2xl shadow-sm border border-nude p-5 sm:p-6 mb-6">
         <h2 class="font-display text-lg sm:text-xl font-bold text-navy">🏪 <?= t('gallery_title') ?></h2>
         <div class="gold-rule mt-2 mb-1"></div>
-        <p class="text-sm" style="color:rgba(30,58,95,.6)"><?= t('gallery_sub') ?></p>
+        <p class="text-sm" style="color:rgba(0, 127, 157,.6)"><?= t('gallery_sub') ?></p>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-5">
             <?php foreach ($gallery as $g): ?>
@@ -67,20 +67,19 @@ if (is_client()) {
     <div class="grid sm:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl shadow-sm border border-nude p-5">
             <div class="text-2xl">🎟️</div>
-            <h3 class="font-display font-bold text-navy mt-2">Tu descuento al registrarte</h3>
-            <p class="text-sm mt-1" style="color:rgba(30,58,95,.65)">
-                Con tu cuenta activa ves los cupones en <strong>Mis descuentos</strong>. El mejor descuento
-                se aplica solo, sin acumularse.
+            <h3 class="font-display font-bold text-navy mt-2">Tus descuentos disponibles</h3>
+            <p class="text-sm mt-1" style="color:rgba(0, 127, 157,.65)">
+                Consulta los cupones activos en <strong>Mis descuentos</strong>. Se aplica la mejor oferta disponible.
             </p>
             <a href="<?= BASE_URL ?>/descuentos.php" class="inline-block mt-3 text-sm font-semibold text-golddark hover:underline">
-                Ver mis cupones →
+                Ver mis descuentos →
             </a>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-nude p-5">
             <div class="text-2xl">⭐</div>
             <h3 class="font-display font-bold text-navy mt-2">Reseñas con estrellas</h3>
-            <p class="text-sm mt-1" style="color:rgba(30,58,95,.65)">
+            <p class="text-sm mt-1" style="color:rgba(0, 127, 157,.65)">
                 ¿Ya compraste? Valida tu compra y califica el producto con estrellas para
                 ayudar a otros clientes.
             </p>
@@ -92,7 +91,7 @@ if (is_client()) {
         <div class="bg-white rounded-2xl shadow-sm border border-nude p-5">
             <div class="text-2xl">💬</div>
             <h3 class="font-display font-bold text-navy mt-2">Consulta por WhatsApp</h3>
-            <p class="text-sm mt-1" style="color:rgba(30,58,95,.65)">
+            <p class="text-sm mt-1" style="color:rgba(0, 127, 157,.65)">
                 Te asesoramos sobre lentes, promociones y el mejor precio para ti.
                 ¡Respuesta rápida!
             </p>
@@ -114,7 +113,7 @@ panel_require_staff();
 
 // --- Estadísticas (clave service_role tras validar sesión) ---
 $stats = [
-    'clientes'  => 0, 'productos' => 0, 'resenas' => 0,
+    'clientes'  => 0, 'productos' => 0, 'empleados' => 0,
     'cupones'   => 0, 'mensajes'  => 0, 'promos'  => 0,
 ];
 $recentReviews = [];
@@ -122,10 +121,30 @@ $recentClients = [];
 $topProducts   = [];
 $activePromos  = [];
 
-if (supabase_configured()) {
-    $stats['clientes']  = svc_count('profiles');
+// --- Caché del dashboard (2 minutos) para evitar 11 peticiones seguidas a Supabase ---
+$dashCacheFile = rtrim(sys_get_temp_dir(), '\\/') . DIRECTORY_SEPARATOR
+    . 'otv-dash-' . substr(md5(SUPABASE_URL . '|' . __DIR__ . '|v2'), 0, 12) . '.json';
+$dashTtl   = 120;
+$dashCache = null;
+if (empty($_GET['refresh']) && is_readable($dashCacheFile)) {
+    $raw     = @file_get_contents($dashCacheFile);
+    $decoded = $raw !== false ? json_decode($raw, true) : null;
+    if (is_array($decoded) && isset($decoded['time'], $decoded['data'])
+        && (time() - (int) $decoded['time']) < $dashTtl) {
+        $dashCache = $decoded['data'];
+    }
+}
+
+if (is_array($dashCache)) {
+    $stats         = array_merge($stats, $dashCache['stats'] ?? []);
+    $recentReviews = $dashCache['recentReviews'] ?? [];
+    $recentClients = $dashCache['recentClients'] ?? [];
+    $topProducts   = $dashCache['topProducts'] ?? [];
+    $activePromos  = $dashCache['activePromos'] ?? [];
+} elseif (panel_service_configured()) {
+    $stats['clientes']  = svc_count('profiles', ['role' => 'eq.cliente']);
     $stats['productos'] = svc_count('products', ['active' => 'eq.true']);
-    $stats['resenas']   = svc_count('reviews');
+    $stats['empleados'] = svc_count('profiles', ['role' => 'eq.empleado']);
     $stats['cupones']   = svc_count('coupons', ['active' => 'eq.true']);
     $stats['mensajes']  = svc_count('contact_messages');
     $stats['promos']    = svc_count('promotions', ['active' => 'eq.true']);
@@ -137,15 +156,19 @@ if (supabase_configured()) {
         'limit'  => '5',
     ]);
 
-    // Últimos 5 clientes
-    $recentClients = svc_get('rest/v1/profiles', [
-        'select' => 'full_name,email,role,created_at',
+    // Últimos 5 usuarios (un empleado no ve superadmins)
+    $recentProfilesQuery = [
+        'select' => 'full_name,role,created_at',
         'order'  => 'created_at.desc',
         'limit'  => '5',
-    ]);
+    ];
+    if (!is_super()) {
+        $recentProfilesQuery['role'] = 'in.(cliente,empleado)';
+    }
+    $recentClients = svc_get('rest/v1/profiles', $recentProfilesQuery);
 
     // Top productos por número de reseñas (para gráfico)
-    $allReviews = svc_get('rest/v1/reviews', ['select' => 'product_id,rating']);
+    $allReviews = svc_get('rest/v1/reviews', ['select' => 'product_id,rating', 'limit' => '1000']);
     $byProduct  = [];
     foreach ($allReviews as $r) {
         $pid = (int) $r['product_id'];
@@ -176,34 +199,39 @@ if (supabase_configured()) {
         'order'  => 'expires_at.asc',
         'limit'  => '4',
     ]);
+
+    @file_put_contents($dashCacheFile, json_encode([
+        'time' => time(),
+        'data' => [
+            'stats'         => $stats,
+            'recentReviews' => $recentReviews,
+            'recentClients' => $recentClients,
+            'topProducts'   => $topProducts,
+            'activePromos'  => $activePromos,
+        ],
+    ], JSON_UNESCAPED_UNICODE), LOCK_EX);
 }
 
 $cards = [
-    ['icon' => '👥', 'label' => 'Clientes',      'value' => $stats['clientes'],  'color' => '#1E3A5F'],
-    ['icon' => '🕶️', 'label' => 'Productos',     'value' => $stats['productos'], 'color' => '#C9A227'],
-    ['icon' => '⭐', 'label' => 'Reseñas',       'value' => $stats['resenas'],   'color' => '#2E5E9E'],
-    ['icon' => '🎟️', 'label' => 'Cupones activos','value' => $stats['cupones'],  'color' => '#A8861E'],
-    ['icon' => '📣', 'label' => 'Promociones',   'value' => $stats['promos'],    'color' => '#1E3A5F'],
-    ['icon' => '✉️', 'label' => 'Mensajes',      'value' => $stats['mensajes'],  'color' => '#C9A227'],
+    ['icon' => '👥', 'label' => 'Clientes',       'value' => $stats['clientes'],  'color' => '#2563EB', 'soft' => '#E3EDFF'],
+    ['icon' => '🕶️', 'label' => 'Productos',      'value' => $stats['productos'], 'color' => '#16A34A', 'soft' => '#DFF6E7'],
+    ['icon' => '🧑‍💼', 'label' => 'Empleados',     'value' => $stats['empleados'], 'color' => '#F2A20C', 'soft' => '#FFF0D2'],
+    ['icon' => '🎟️', 'label' => 'Cupones activos','value' => $stats['cupones'],  'color' => '#7C3AED', 'soft' => '#EEE4FF'],
+    ['icon' => '📣', 'label' => 'Promociones',    'value' => $stats['promos'],    'color' => '#0E9F8E', 'soft' => '#DCF5F1'],
+    ['icon' => '✉️', 'label' => 'Mensajes',       'value' => $stats['mensajes'],  'color' => '#E5306B', 'soft' => '#FFE1EB'],
 ];
 
 panel_header('Dashboard', 'dashboard');
 ?>
 
-<?php if (!supabase_configured()): ?>
-    <div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-xl px-4 py-3 text-sm mb-6">
-        ⚠️ <strong>Supabase no está configurado.</strong> Copia <code>.env.example</code> a <code>.env</code> y sigue
-        <code>docs/setup-supabase.md</code> para ver datos reales.
-    </div>
-<?php endif; ?>
-
 <!-- ===== Tarjetas de estadísticas (auto-ajustables) ===== -->
-<div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
+<div class="dashboard-stat-grid grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
     <?php foreach ($cards as $c): ?>
-        <div class="bg-white rounded-2xl shadow-sm border border-nude p-4 sm:p-5">
-            <div class="text-2xl"><?= $c['icon'] ?></div>
-            <p class="text-2xl sm:text-3xl font-bold mt-1" style="color:<?= $c['color'] ?>"><?= (int) $c['value'] ?></p>
-            <p class="text-xs sm:text-sm" style="color:rgba(30,58,95,.6)"><?= e($c['label']) ?></p>
+        <div class="dash-stat" style="--stat:<?= $c['color'] ?>;--stat-soft:<?= $c['soft'] ?>">
+            <span class="dash-stat-icon" aria-hidden="true"><?= $c['icon'] ?></span>
+            <p class="dash-stat-value"><?= (int) $c['value'] ?></p>
+            <p class="dash-stat-label"><?= e($c['label']) ?></p>
+            <span class="dash-stat-watermark" aria-hidden="true"><?= $c['icon'] ?></span>
         </div>
     <?php endforeach; ?>
 </div>
@@ -212,33 +240,45 @@ panel_header('Dashboard', 'dashboard');
 <div class="grid lg:grid-cols-2 gap-6 mt-6">
 
     <!-- Últimas reseñas -->
-    <div class="bg-white rounded-2xl shadow-sm border border-nude p-5">
-        <h2 class="font-display text-lg font-bold text-navy mb-4">⭐ Últimas reseñas</h2>
+    <section class="dash-panel">
+        <div class="dash-panel-head">
+            <h2 class="dash-panel-title"><span class="dash-panel-icon" aria-hidden="true">⭐</span>Últimas reseñas</h2>
+            <a class="dash-pill" href="<?= BASE_URL ?>/panel/resenas.php">Ver todas <span aria-hidden="true">→</span></a>
+        </div>
         <?php if (!$recentReviews): ?>
-            <p class="text-sm" style="color:rgba(30,58,95,.5)">Aún no hay reseñas.</p>
+            <div class="dash-empty">
+                <span class="dash-empty-art" aria-hidden="true">⭐</span>
+                <p>Aún no hay reseñas.</p>
+            </div>
         <?php else: foreach ($recentReviews as $r): ?>
             <div class="flex items-center justify-between gap-3 py-2.5 border-b last:border-0" style="border-color:#F5EDE4">
                 <div class="min-w-0">
                     <p class="text-sm font-semibold text-navy truncate"><?= e($r['profiles']['full_name'] ?? 'Cliente') ?></p>
-                    <p class="text-xs truncate" style="color:rgba(30,58,95,.5)"><?= e($r['products']['name'] ?? 'Producto') ?></p>
+                    <p class="text-xs truncate" style="color:rgba(0, 127, 157,.5)"><?= e($r['products']['name'] ?? 'Producto') ?></p>
                 </div>
                 <span class="text-gold shrink-0" style="letter-spacing:1px"><?= str_repeat('★', (int) $r['rating']) ?><span class="text-gray-300"><?= str_repeat('★', 5 - (int) $r['rating']) ?></span></span>
             </div>
         <?php endforeach; endif; ?>
-    </div>
+    </section>
 
     <!-- Top productos más reseñados (gráfico de barras) -->
-    <div class="bg-white rounded-2xl shadow-sm border border-nude p-5">
-        <h2 class="font-display text-lg font-bold text-navy mb-4">📊 Productos más reseñados</h2>
+    <section class="dash-panel">
+        <div class="dash-panel-head">
+            <h2 class="dash-panel-title"><span class="dash-panel-icon" aria-hidden="true">📊</span>Productos más reseñados</h2>
+            <a class="dash-pill" href="<?= BASE_URL ?>/panel/productos.php">Ver detalles <span aria-hidden="true">→</span></a>
+        </div>
         <?php if (!$topProducts): ?>
-            <p class="text-sm" style="color:rgba(30,58,95,.5)">Sin datos suficientes todavía.</p>
+            <div class="dash-empty">
+                <span class="dash-empty-art" aria-hidden="true">📦</span>
+                <p>Sin datos suficientes todavía.</p>
+            </div>
         <?php else:
             $max = max(array_column($topProducts, 'count'));
             foreach ($topProducts as $t): ?>
                 <div class="mb-3">
                     <div class="flex justify-between text-xs mb-1">
                         <span class="font-medium text-navy truncate pr-2"><?= e($t['name']) ?></span>
-                        <span style="color:rgba(30,58,95,.5)"><?= (int) $t['count'] ?> reseñas · ★ <?= $t['avg'] ?></span>
+                        <span style="color:rgba(0, 127, 157,.5)"><?= (int) $t['count'] ?> reseñas · ★ <?= $t['avg'] ?></span>
                     </div>
                     <div class="h-2.5 rounded-full overflow-hidden" style="background:#F5EDE4">
                         <div class="h-full rounded-full" style="width:<?= $max > 0 ? round($t['count'] / $max * 100) : 0 ?>%;background:linear-gradient(90deg,#C9A227,#A8861E)"></div>
@@ -246,18 +286,24 @@ panel_header('Dashboard', 'dashboard');
                 </div>
             <?php endforeach;
         endif; ?>
-    </div>
+    </section>
 
     <!-- Nuevos clientes -->
-    <div class="bg-white rounded-2xl shadow-sm border border-nude p-5">
-        <h2 class="font-display text-lg font-bold text-navy mb-4">👥 Últimos clientes</h2>
+    <section class="dash-panel">
+        <div class="dash-panel-head">
+            <h2 class="dash-panel-title"><span class="dash-panel-icon" aria-hidden="true">👥</span>Últimos clientes</h2>
+            <a class="dash-pill" href="<?= BASE_URL ?>/panel/clientes.php">Ver todos <span aria-hidden="true">→</span></a>
+        </div>
         <?php if (!$recentClients): ?>
-            <p class="text-sm" style="color:rgba(30,58,95,.5)">Aún no hay clientes registrados.</p>
+            <div class="dash-empty">
+                <span class="dash-empty-art" aria-hidden="true">👥</span>
+                <p>Aún no hay clientes registrados.</p>
+            </div>
         <?php else: foreach ($recentClients as $c): ?>
             <div class="flex items-center justify-between gap-3 py-2.5 border-b last:border-0" style="border-color:#F5EDE4">
                 <div class="min-w-0">
                     <p class="text-sm font-semibold text-navy truncate"><?= e($c['full_name']) ?></p>
-                    <p class="text-xs truncate" style="color:rgba(30,58,95,.5)"><?= e($c['email']) ?></p>
+                    <p class="text-xs truncate" style="color:rgba(0, 127, 157,.5)">Registro: <?= e(date('d/m/Y', strtotime($c['created_at']))) ?></p>
                 </div>
                 <span class="text-xs font-bold px-2 py-0.5 rounded-full shrink-0
                     <?= $c['role'] === 'superadmin' ? 'bg-gold text-white' : ($c['role'] === 'empleado' ? 'bg-navy text-white' : 'bg-nudelight text-navy') ?>">
@@ -265,13 +311,19 @@ panel_header('Dashboard', 'dashboard');
                 </span>
             </div>
         <?php endforeach; endif; ?>
-    </div>
+    </section>
 
     <!-- Promociones vigentes -->
-    <div class="bg-white rounded-2xl shadow-sm border border-nude p-5">
-        <h2 class="font-display text-lg font-bold text-navy mb-4">📣 Promociones vigentes</h2>
+    <section class="dash-panel">
+        <div class="dash-panel-head">
+            <h2 class="dash-panel-title"><span class="dash-panel-icon" aria-hidden="true">📣</span>Promociones vigentes</h2>
+            <a class="dash-pill" href="<?= BASE_URL ?>/panel/promociones.php">Gestionar promociones <span aria-hidden="true">→</span></a>
+        </div>
         <?php if (!$activePromos): ?>
-            <p class="text-sm" style="color:rgba(30,58,95,.5)">No hay promociones activas.</p>
+            <div class="dash-empty">
+                <span class="dash-empty-art" aria-hidden="true">📣</span>
+                <p>No hay promociones activas.</p>
+            </div>
         <?php else: foreach ($activePromos as $p): ?>
             <div class="flex items-center justify-between gap-3 py-2.5 border-b last:border-0" style="border-color:#F5EDE4">
                 <p class="text-sm font-medium text-navy truncate"><?= e($p['title_es']) ?></p>
@@ -280,11 +332,7 @@ panel_header('Dashboard', 'dashboard');
                 </span>
             </div>
         <?php endforeach; endif; ?>
-
-        <a href="<?= BASE_URL ?>/panel/promociones.php" class="inline-block mt-4 text-sm font-semibold text-golddark hover:underline">
-            Gestionar promociones →
-        </a>
-    </div>
+    </section>
 </div>
 
 <?php panel_footer(); ?>

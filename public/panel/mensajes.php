@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect(BASE_URL . '/panel/mensajes.php');
 }
 
-$messages = supabase_configured() ? svc_get('rest/v1/contact_messages', [
+$messages = panel_service_configured() ? svc_get('rest/v1/contact_messages', [
     'select' => '*',
     'order'  => 'created_at.desc',
     'limit'  => '200',
@@ -27,7 +27,7 @@ panel_header('Mensajes', 'mensajes');
 ?>
 
 <div class="mb-5">
-    <p class="text-sm" style="color:rgba(30,58,95,.6)"><?= count($messages) ?> mensajes recibidos</p>
+    <p class="text-sm" style="color:rgba(0, 127, 157,.6)"><?= count($messages) ?> mensajes recibidos</p>
 </div>
 
 <?php if (!$messages): ?>
@@ -36,18 +36,18 @@ panel_header('Mensajes', 'mensajes');
         No hay mensajes del formulario de contacto.
     </div>
 <?php else: ?>
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div class="panel-record-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <?php foreach ($messages as $m): ?>
-            <div class="bg-white rounded-2xl shadow-sm border border-nude p-5">
+            <div class="panel-record-card bg-white rounded-2xl shadow-sm border border-nude p-5">
                 <div class="flex items-start justify-between gap-2">
                     <div>
                         <p class="font-semibold text-navy"><?= e($m['name']) ?></p>
-                        <p class="text-xs" style="color:rgba(30,58,95,.5)"><?= e($m['email']) ?><?= $m['phone'] ? ' · ' . e($m['phone']) : '' ?></p>
+                        <p class="text-xs" style="color:rgba(0, 127, 157,.5)"><?= e($m['email']) ?><?= $m['phone'] ? ' · ' . e($m['phone']) : '' ?></p>
                     </div>
-                    <span class="text-xs shrink-0" style="color:rgba(30,58,95,.5)"><?= date('d/m/Y', strtotime($m['created_at'])) ?></span>
+                    <span class="text-xs shrink-0" style="color:rgba(0, 127, 157,.5)"><?= date('d/m/Y', strtotime($m['created_at'])) ?></span>
                 </div>
 
-                <p class="text-sm mt-3 leading-relaxed" style="color:rgba(30,58,95,.8)"><?= nl2br(e($m['message'])) ?></p>
+                <p class="text-sm mt-3 leading-relaxed" style="color:rgba(0, 127, 157,.8)"><?= nl2br(e($m['message'])) ?></p>
 
                 <div class="flex gap-2 mt-4">
                     <a href="mailto:<?= e($m['email']) ?>?subject=Re: Tu mensaje — <?= e(OPTICA_NAME) ?>"

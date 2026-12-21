@@ -18,14 +18,14 @@ include dirname(__DIR__) . '/app/includes/header.php';
     <div class="max-w-4xl mx-auto px-4 py-10 sm:py-14 text-center">
         <h1 class="title-fluid font-display font-bold text-navy">🔒 <?= t('privacy') ?></h1>
         <div class="gold-rule mt-4 mx-auto"></div>
-        <p class="text-sm mt-4" style="color:rgba(30,58,95,.6)">
+        <p class="text-sm mt-4" style="color:rgba(0, 127, 157,.6)">
             <?= lang_code() === 'es' ? 'Última actualización' : 'Last updated' ?>: <?= date(lang_code() === 'es' ? 'd/m/Y' : 'm/d/Y') ?>
         </p>
     </div>
 </section>
 
 <section class="max-w-4xl mx-auto px-4 py-10 sm:py-14">
-    <article class="prose-custom space-y-8 text-sm sm:text-base leading-relaxed" style="color:rgba(30,58,95,.85)">
+    <article class="prose-custom space-y-8 text-sm sm:text-base leading-relaxed" style="color:rgba(0, 127, 157,.85)">
 
         <?php if (lang_code() === 'es'): ?>
 

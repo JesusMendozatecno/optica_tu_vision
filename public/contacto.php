@@ -40,8 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors[] = t('err_generic');
             }
         } else {
-            // Sin Supabase: confirmar igualmente (demo)
-            $sent = true;
+            $errors[] = t('err_not_config');
         }
     }
 }
@@ -66,12 +65,12 @@ include dirname(__DIR__) . '/app/includes/header.php';
     </div>
 </section>
 
-<section class="max-w-7xl mx-auto px-4 py-10 sm:py-14">
-    <div class="grid lg:grid-cols-5 gap-8">
+<section class="contact-section max-w-7xl mx-auto px-4 py-8 sm:py-10">
+    <div class="contact-layout">
 
-        <!-- ===== Formulario (3 columnas) ===== -->
-        <div class="lg:col-span-3">
-            <div class="bg-white rounded-2xl shadow-lg border border-nude p-6 sm:p-8">
+        <!-- ===== Formulario ===== -->
+        <div>
+            <div class="contact-form-card bg-white rounded-2xl shadow-lg border border-nude">
                 <h2 class="font-display text-xl font-bold text-navy">💬 <?= t('write_us') ?></h2>
                 <div class="gold-rule mt-2 mb-5"></div>
 
@@ -136,10 +135,10 @@ include dirname(__DIR__) . '/app/includes/header.php';
             </div>
         </div>
 
-        <!-- ===== Datos de contacto (2 columnas) ===== -->
-        <div class="lg:col-span-2 space-y-5">
+        <!-- ===== Datos de contacto ===== -->
+        <div class="contact-side">
             <!-- WhatsApp directo -->
-            <div class="rounded-2xl p-6 text-white shadow-lg" style="background:linear-gradient(135deg,#25D366,#1DA851)">
+            <div class="contact-whatsapp-card rounded-2xl text-white shadow-lg" style="background:linear-gradient(135deg,#25D366,#1DA851)">
                 <h3 class="font-display text-lg font-bold">💬 WhatsApp</h3>
                 <p class="text-sm text-white/90 mt-1">
                     <?= lang_code() === 'es' ? 'La vía más rápida para atenderte.' : 'The fastest way to reach us.' ?>
@@ -151,7 +150,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
             </div>
 
             <!-- Información -->
-            <div class="bg-white rounded-2xl shadow-sm border border-nude p-6">
+            <div class="contact-info-card bg-white rounded-2xl shadow-sm border border-nude">
                 <h3 class="font-display text-lg font-bold text-navy">📍 <?= t('contact_info') ?></h3>
                 <div class="gold-rule mt-2 mb-4"></div>
 
@@ -159,28 +158,28 @@ include dirname(__DIR__) . '/app/includes/header.php';
                 <img src="<?= asset('img/store/recepcion.jpg') ?>"
                      alt="<?= e(t('gallery_reception')) ?> — <?= e(OPTICA_NAME) ?>"
                      loading="lazy"
-                     class="w-full h-36 object-cover rounded-xl border border-nude mb-4">
+                     class="contact-store-image w-full object-cover rounded-xl border border-nude mb-4">
 
-                <ul class="space-y-4 text-sm">
+                <ul class="contact-info-list text-sm">
                     <li class="flex items-start gap-3">
                         <span class="text-xl">📍</span>
                         <div>
                             <p class="font-semibold text-navy"><?= t('address') ?></p>
-                            <p style="color:rgba(30,58,95,.7)"><?= e(OPTICA_ADDRESS) ?></p>
+                            <p style="color:rgba(0, 127, 157,.7)"><?= e(OPTICA_ADDRESS) ?></p>
                         </div>
                     </li>
                     <li class="flex items-start gap-3">
                         <span class="text-xl">🕐</span>
                         <div>
                             <p class="font-semibold text-navy"><?= t('contact_hours') ?></p>
-                            <p style="color:rgba(30,58,95,.7)"><?= e(OPTICA_HOURS) ?></p>
+                            <p style="color:rgba(0, 127, 157,.7)"><?= e(OPTICA_HOURS) ?></p>
                         </div>
                     </li>
                     <li class="flex items-start gap-3">
                         <span class="text-xl">📞</span>
                         <div>
                             <p class="font-semibold text-navy"><?= t('phone') ?></p>
-                            <a href="tel:<?= e(preg_replace('/\s+/', '', OPTICA_PHONE)) ?>" class="hover:text-golddark transition" style="color:rgba(30,58,95,.7)">
+                            <a href="tel:<?= e(preg_replace('/\s+/', '', OPTICA_PHONE)) ?>" class="hover:text-golddark transition" style="color:rgba(0, 127, 157,.7)">
                                 <?= e(OPTICA_PHONE) ?>
                             </a>
                         </div>
@@ -189,7 +188,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
                         <span class="text-xl">✉️</span>
                         <div>
                             <p class="font-semibold text-navy">Email</p>
-                            <a href="mailto:<?= e(OPTICA_EMAIL) ?>" class="hover:text-golddark transition break-all" style="color:rgba(30,58,95,.7)">
+                            <a href="mailto:<?= e(OPTICA_EMAIL) ?>" class="hover:text-golddark transition break-all" style="color:rgba(0, 127, 157,.7)">
                                 <?= e(OPTICA_EMAIL) ?>
                             </a>
                         </div>
@@ -205,14 +204,6 @@ include dirname(__DIR__) . '/app/includes/header.php';
                 </div>
             </div>
 
-            <!-- QR -->
-            <div class="bg-white rounded-2xl shadow-sm border border-nude p-6 text-center">
-                <div class="text-3xl">🔲</div>
-                <h3 class="font-display font-bold text-navy mt-2">Escanea y regístrate</h3>
-                <p class="text-xs mt-1" style="color:rgba(30,58,95,.6)">
-                    <?= lang_code() === 'es' ? 'Pide tu QR impreso en la óptica.' : 'Ask for your printed QR at the store.' ?>
-                </p>
-            </div>
         </div>
     </div>
 </section>

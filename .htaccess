@@ -5,11 +5,19 @@
 # Sin listado de directorios (seguridad)
 Options -Indexes
 
+# Página 404 personalizada (la ruta va relativa al DocumentRoot, no a esta carpeta)
+ErrorDocument 404 /proyecto%20francis/optica%20tu%20vision/public/404.php
+# Índice de carpetas: la raíz sirve la home; el resto de carpetas usa su index.php
+DirectoryIndex public/index.php index.php
+
 # --- Rewrites: raíz del sitio en /public ---
 RewriteEngine On
 
 # Bloquear archivos de entorno que contienen claves del servidor.
-RewriteRule (^|/)\.env(\..*)?$ - [F,L]
+RewriteRule (^|/)\.env(\..*)?$ - [F,NC,L]
+
+# El código fuente y los archivos de desarrollo no son públicos.
+RewriteRule ^(?:app|database|docs|node_modules|\.git)(?:/|$) - [F,NC,L]
 
 # /robots.txt y /sitemap.xml permanecen en la raíz pública.
 RewriteRule ^robots\.txt$ public/robots.php [L,QSA]
@@ -17,4 +25,10 @@ RewriteRule ^sitemap\.xml$ public/sitemap.php [L,QSA]
 
 # Evitar volver a reescribir las rutas internas hacia /public.
 RewriteRule ^public(?:/|$) - [L]
+
+# La entrada del sitio y los archivos existentes viven dentro de /public.
+RewriteRule ^$ public/index.php [L]
+RewriteRule ^(.+\.[A-Za-z0-9]+)$ public/$1 [L,QSA]
+
+# El resto de rutas se resuelve dentro de /public; si no existe → 404 real.
 RewriteRule ^(.*)$ public/$1 [L]

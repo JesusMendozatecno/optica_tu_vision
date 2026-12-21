@@ -11,7 +11,7 @@ require_once dirname(__DIR__) . '/app/includes/catalog.php';
 $id = (int) ($_GET['id'] ?? 0);
 $isStaff = has_role('empleado', 'superadmin');
 
-// --- Cargar producto (Supabase o demo sin .env) ---
+// --- Cargar producto desde Supabase ---
 $raw = $id > 0 ? fetch_product_raw($id) : null;
 $product = null;
 
@@ -19,14 +19,6 @@ if (supabase_configured()) {
     if ($raw && (!empty($raw['active']) || $isStaff)) {
         $ctx     = load_catalog_context();
         $product = normalize_product($raw, $ctx);
-    }
-} else {
-    // Demo sin configurar: buscar en los datos de ejemplo
-    foreach (static_demo_products() as $demo) {
-        if ($demo['id'] === $id) {
-            $product = $demo;
-            break;
-        }
     }
 }
 
@@ -119,9 +111,6 @@ $related = [];
 if (supabase_configured()) {
     $related = array_slice(get_catalog_products(['cat' => $product['cat'], 'order' => 'rating']), 0, 4);
     $related = array_values(array_filter($related, fn($r) => $r['id'] !== $id));
-} else {
-    $related = array_values(array_filter(static_demo_products(), fn($r) => $r['cat'] === $product['cat'] && $r['id'] !== $id));
-    $related = array_slice($related, 0, 4);
 }
 
 // --- Precio con descuento para WhatsApp ---
@@ -159,7 +148,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
                 <?php if ($product['has_discount']): ?>
                     <span class="badge-discount absolute top-4 left-4 z-10 px-4 py-1.5 rounded-full">-<?= $product['percent'] ?>%</span>
                 <?php endif; ?>
-                <img src="<?= e($product['image']) ?>" alt="<?= e($product['name']) ?>" class="w-full object-cover" style="aspect-ratio:1/1;max-width:520px;margin-inline:auto">
+                <img src="<?= e($product['image']) ?>" alt="<?= e($product['name']) ?>" class="product-detail-image">
             </div>
         </div>
 
@@ -172,7 +161,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
             <div class="flex items-center gap-2 mt-3">
                 <?= star_rating($average, 18) ?>
                 <span class="text-sm font-semibold text-navy"><?= $count > 0 ? $average : '—' ?></span>
-                <span class="text-sm" style="color:rgba(30,58,95,.5)">(<?= $count ?> <?= t('reviews_count') ?>)</span>
+                <span class="text-sm" style="color:rgba(0, 127, 157,.5)">(<?= $count ?> <?= t('reviews_count') ?>)</span>
             </div>
 
             <div class="gold-rule mt-4"></div>
@@ -188,11 +177,11 @@ include dirname(__DIR__) . '/app/includes/header.php';
                         ✅ <?= t('save') ?> <?= format_cop($product['savings']) ?> (<?= $product['percent'] ?>%)
                     </p>
                     <?php if ($product['discount_label']): ?>
-                        <p class="text-xs mt-1" style="color:rgba(30,58,95,.6)">🎟️ <?= e($product['discount_label']) ?></p>
+                        <p class="text-xs mt-1" style="color:rgba(0, 127, 157,.6)">🎟️ <?= e($product['discount_label']) ?></p>
                     <?php endif; ?>
                 <?php else: ?>
                     <span class="text-3xl font-bold text-navy"><?= format_cop($product['final']) ?></span>
-                    <p class="text-xs mt-1" style="color:rgba(30,58,95,.6)">IVA <?= t('details') ? 'incluido' : '' ?></p>
+                    <p class="text-xs mt-1" style="color:rgba(0, 127, 157,.6)">IVA <?= t('details') ? 'incluido' : '' ?></p>
                 <?php endif; ?>
 
                 <!-- Stock -->
@@ -239,7 +228,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
             <div class="text-center">
                 <p class="text-5xl font-bold text-navy"><?= $count > 0 ? $average : '—' ?></p>
                 <?= star_rating($average, 20) ?>
-                <p class="text-sm mt-1" style="color:rgba(30,58,95,.5)"><?= $count ?> <?= t('reviews_count') ?> · <?= t('rating_of') ?></p>
+                <p class="text-sm mt-1" style="color:rgba(0, 127, 157,.5)"><?= $count ?> <?= t('reviews_count') ?> · <?= t('rating_of') ?></p>
             </div>
 
             <!-- Barras por estrella -->
@@ -251,7 +240,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
                         <div class="flex-1 h-2 rounded-full overflow-hidden" style="background:#F5EDE4">
                             <div class="h-full rounded-full" style="width:<?= $pct ?>%;background:#C9A227"></div>
                         </div>
-                        <span class="w-6 text-right" style="color:rgba(30,58,95,.5)"><?= $pct ?>%</span>
+                        <span class="w-6 text-right" style="color:rgba(0, 127, 157,.5)"><?= $pct ?>%</span>
                     </div>
                 <?php endfor; ?>
             </div>
@@ -270,7 +259,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
                 <?php endif; ?>
 
                 <?php if (!is_logged_in()): ?>
-                    <p class="text-sm mt-3" style="color:rgba(30,58,95,.6)">
+                    <p class="text-sm mt-3" style="color:rgba(0, 127, 157,.6)">
                         🔒 <?= t('login_to_review') ?>
                         <a href="<?= BASE_URL ?>/login.php" class="text-golddark font-semibold hover:underline"><?= t('btn_login') ?> →</a>
                     </p>
@@ -311,12 +300,12 @@ include dirname(__DIR__) . '/app/includes/header.php';
                     <div class="bg-white rounded-2xl border border-nude p-5">
                         <div class="flex items-center justify-between gap-3 flex-wrap">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm" style="background:#1E3A5F">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm" style="background:#007F9D">
                                     <?= e(mb_strtoupper(mb_substr($r['profiles']['full_name'] ?? 'U', 0, 1))) ?>
                                 </div>
                                 <div>
                                     <p class="font-semibold text-navy text-sm"><?= e($r['profiles']['full_name'] ?? t('btn_account')) ?></p>
-                                    <p class="text-xs" style="color:rgba(30,58,95,.5)"><?= date(lang_code() === 'es' ? 'd/m/Y' : 'm/d/Y', strtotime($r['created_at'])) ?></p>
+                                    <p class="text-xs" style="color:rgba(0, 127, 157,.5)"><?= date(lang_code() === 'es' ? 'd/m/Y' : 'm/d/Y', strtotime($r['created_at'])) ?></p>
                                 </div>
                             </div>
                             <?= star_rating((int) $r['rating'], 16) ?>

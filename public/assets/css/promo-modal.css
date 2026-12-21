@@ -84,7 +84,7 @@
     border: none;
     border-radius: 50%;
     background: rgba(255, 255, 255, .92);
-    color: #1E3A5F;
+    color: #007F9D;
     cursor: pointer;
     box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
     transition: transform .15s ease, background .15s ease;
@@ -130,7 +130,7 @@
     border-radius: 18px;
     overflow: hidden;
     box-shadow: 0 14px 40px rgba(8, 20, 43, .3);
-    background: #1E3A5F;
+    background: #007F9D;
 }
 
 .promo-preview .promo-modal-text {

@@ -40,9 +40,9 @@ function promo_modal_default_design(): array
         'halign'          => 'center',
         'title_color'     => '#FFFFFF',
         'message_color'   => '#FFFFFF',
-        'overlay'         => '#1E3A5F',
+        'overlay'         => '#007F9D',
         'overlay_opacity' => 40,
-        'bg_color'        => '#1E3A5F',
+        'bg_color'        => '#007F9D',
     ];
 }
 
@@ -95,8 +95,8 @@ function promo_modal_normalize(array $d): array
 
     $out['title_color']   = promo_modal_color($out['title_color'], '#FFFFFF');
     $out['message_color'] = promo_modal_color($out['message_color'], '#FFFFFF');
-    $out['overlay']       = promo_modal_color($out['overlay'], '#1E3A5F');
-    $out['bg_color']      = promo_modal_color($out['bg_color'], '#1E3A5F');
+    $out['overlay']       = promo_modal_color($out['overlay'], '#007F9D');
+    $out['bg_color']      = promo_modal_color($out['bg_color'], '#007F9D');
 
     $out['image'] = trim((string) $out['image']);
 

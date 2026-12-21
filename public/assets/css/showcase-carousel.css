@@ -46,8 +46,8 @@
     border: 1px solid #E8D5C4;
     border-radius: 50%;
     background: rgba(255, 255, 255, .95);
-    color: #1E3A5F;
-    box-shadow: 0 8px 20px rgba(16, 44, 88, .18);
+    color: #007F9D;
+    box-shadow: 0 8px 20px rgba(0, 127, 157, .18);
     cursor: pointer;
     transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
 }

@@ -147,6 +147,17 @@ CREATE POLICY "admin_discounts_read" ON public.admin_discounts FOR SELECT
 CREATE POLICY "admin_discounts_write_superadmin" ON public.admin_discounts FOR ALL
   USING (public.is_superadmin()) WITH CHECK (public.is_superadmin());
 
+ALTER TABLE public.admin_discount_products ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "admin_discount_products_read" ON public.admin_discount_products;
+DROP POLICY IF EXISTS "admin_discount_products_write_superadmin" ON public.admin_discount_products;
+
+CREATE POLICY "admin_discount_products_read" ON public.admin_discount_products FOR SELECT
+  USING (TRUE);
+
+CREATE POLICY "admin_discount_products_write_superadmin" ON public.admin_discount_products FOR ALL
+  USING (public.is_superadmin()) WITH CHECK (public.is_superadmin());
+
 -- ============================================================
 -- CONTACT_MESSAGES (cualquiera escribe, solo staff lee)
 -- ============================================================

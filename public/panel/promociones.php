@@ -7,11 +7,6 @@
 require_once dirname(__DIR__, 2) . '/app/panel/layout.php';
 panel_require_staff();
 
-if (!is_super()) {
-    flash_set('error', 'Esta sección es exclusiva del superadmin.');
-    redirect(BASE_URL . '/panel/index.php');
-}
-
 // ---------------------------------------------------------------
 // Acciones POST
 // ---------------------------------------------------------------
@@ -71,96 +66,95 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // ---------------------------------------------------------------
 // Datos
 // ---------------------------------------------------------------
-$promotions = supabase_configured() ? svc_get('rest/v1/promotions', [
+$promotions = panel_service_configured() ? svc_get('rest/v1/promotions', [
     'select' => '*,categories(name_es)',
     'order'  => 'created_at.desc',
     'limit'  => '100',
 ]) : [];
 
-$categories = supabase_configured() ? svc_get('rest/v1/categories', ['select' => '*', 'order' => 'sort_order.asc']) : [];
+$categories = panel_service_configured() ? svc_get('rest/v1/categories', ['select' => '*', 'order' => 'sort_order.asc']) : [];
 $showForm   = isset($_GET['new']);
 
 panel_header('Promociones', 'promociones');
 ?>
 
 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-    <p class="text-sm" style="color:rgba(30,58,95,.6)"><?= count($promotions) ?> promociones creadas</p>
-    <?php if (!$showForm): ?>
-        <a href="?new=1" class="bg-gold text-white font-semibold text-sm px-5 py-2.5 rounded-xl hover:bg-golddark transition shadow">
-            + Nueva promoción
-        </a>
-    <?php endif; ?>
+    <p class="text-sm" style="color:rgba(0, 127, 157,.6)"><?= count($promotions) ?> promociones creadas</p>
+    <a href="?new=1" class="bg-gold text-white font-semibold text-sm px-5 py-2.5 rounded-xl hover:bg-golddark transition shadow">
+        + Nueva promoción
+    </a>
 </div>
 
 <!-- ===== Formulario ===== -->
 <?php if ($showForm): ?>
-    <div class="bg-white rounded-2xl shadow-sm border border-nude p-5 sm:p-6 mb-6">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="font-display text-lg font-bold text-navy">📣 Nueva promoción</h2>
-            <a href="promociones.php" class="text-sm font-semibold text-golddark hover:underline">✕ Cerrar</a>
-        </div>
-
-        <form method="post" action="promociones.php" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="panel-modal-overlay" data-panel-modal data-close-url="promociones.php">
+        <section class="panel-product-modal panel-record-modal" role="dialog" aria-modal="true" aria-labelledby="promotion-modal-title" tabindex="-1">
+            <header class="panel-product-modal-header">
+                <span class="panel-product-modal-icon" aria-hidden="true">📣</span>
+                <div>
+                    <p>ADMINISTRACIÓN DE PROMOCIONES</p>
+                    <h2 id="promotion-modal-title">Nueva promoción</h2>
+                </div>
+                <a href="promociones.php" class="panel-modal-close" aria-label="Cerrar modal">×</a>
+            </header>
+            <form method="post" action="promociones.php" class="panel-product-form">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="create">
 
-            <div>
-                <label class="block text-xs font-semibold text-navy mb-1">Título (Español) *</label>
-                <input type="text" name="title_es" required maxlength="120" placeholder="30% en lentes de sol"
-                       class="w-full border border-navy/20 rounded-xl px-3 py-2.5 text-sm focus:border-gold outline-none bg-page/50">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-navy mb-1">Título (Inglés)</label>
-                <input type="text" name="title_en" maxlength="120" placeholder="30% off sunglasses"
-                       class="w-full border border-navy/20 rounded-xl px-3 py-2.5 text-sm focus:border-gold outline-none bg-page/50">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-navy mb-1">Descripción (Español)</label>
-                <textarea name="description_es" rows="2" class="w-full border border-navy/20 rounded-xl px-3 py-2.5 text-sm focus:border-gold outline-none bg-page/50"></textarea>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-navy mb-1">Descripción (Inglés)</label>
-                <textarea name="description_en" rows="2" class="w-full border border-navy/20 rounded-xl px-3 py-2.5 text-sm focus:border-gold outline-none bg-page/50"></textarea>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-navy mb-1">Tipo *</label>
-                <select name="discount_type" class="w-full border border-navy/20 rounded-xl px-3 py-2.5 text-sm focus:border-gold outline-none bg-page/50">
-                    <option value="percent">Porcentaje (%)</option>
-                    <option value="fixed">Monto fijo (COP)</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-navy mb-1">Valor *</label>
-                <input type="number" name="discount_value" required min="0.01" step="0.01" placeholder="30"
-                       class="w-full border border-navy/20 rounded-xl px-3 py-2.5 text-sm focus:border-gold outline-none bg-page/50">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-navy mb-1">Categoría (opcional)</label>
-                <select name="category_id" class="w-full border border-navy/20 rounded-xl px-3 py-2.5 text-sm focus:border-gold outline-none bg-page/50">
-                    <option value="0">🌐 Todo el catálogo</option>
-                    <?php foreach ($categories as $c): ?>
-                        <option value="<?= (int) $c['id'] ?>"><?= $c['icon'] ?? '' ?> <?= e($c['name_es']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-navy mb-1">Inicia *</label>
-                    <input type="date" name="starts_at" required value="<?= date('Y-m-d') ?>"
-                           class="w-full border border-navy/20 rounded-xl px-3 py-2.5 text-sm focus:border-gold outline-none bg-page/50">
+                <div class="panel-record-modal-body">
+                    <div class="panel-product-fields-grid">
+                        <label class="panel-form-field">
+                            <span>Título (Español) <b>*</b></span>
+                            <input type="text" name="title_es" required maxlength="120" placeholder="30% en lentes de sol">
+                        </label>
+                        <label class="panel-form-field">
+                            <span>Título (Inglés)</span>
+                            <input type="text" name="title_en" maxlength="120" placeholder="30% off sunglasses">
+                        </label>
+                        <label class="panel-form-field">
+                            <span>Descripción (Español)</span>
+                            <textarea name="description_es" rows="2"></textarea>
+                        </label>
+                        <label class="panel-form-field">
+                            <span>Descripción (Inglés)</span>
+                            <textarea name="description_en" rows="2"></textarea>
+                        </label>
+                        <label class="panel-form-field">
+                            <span>Tipo <b>*</b></span>
+                            <select name="discount_type">
+                                <option value="percent">Porcentaje (%)</option>
+                                <option value="fixed">Monto fijo (COP)</option>
+                            </select>
+                        </label>
+                        <label class="panel-form-field">
+                            <span>Valor <b>*</b></span>
+                            <input type="number" name="discount_value" required min="0.01" step="0.01" placeholder="30">
+                        </label>
+                        <label class="panel-form-field panel-form-field-wide">
+                            <span>Categoría (opcional)</span>
+                            <select name="category_id">
+                                <option value="0">🌐 Todo el catálogo</option>
+                                <?php foreach ($categories as $c): ?>
+                                    <option value="<?= (int) $c['id'] ?>"><?= e($c['icon'] ?? '') ?> <?= e($c['name_es']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                        <label class="panel-form-field">
+                            <span>Inicia <b>*</b></span>
+                            <input type="date" name="starts_at" required value="<?= date('Y-m-d') ?>">
+                        </label>
+                        <label class="panel-form-field">
+                            <span>Expira <b>*</b></span>
+                            <input type="date" name="expires_at" required value="<?= date('Y-m-d', strtotime('+30 days')) ?>">
+                        </label>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-navy mb-1">Expira *</label>
-                    <input type="date" name="expires_at" required value="<?= date('Y-m-d', strtotime('+30 days')) ?>"
-                           class="w-full border border-navy/20 rounded-xl px-3 py-2.5 text-sm focus:border-gold outline-none bg-page/50">
-                </div>
-            </div>
-
-            <div class="md:col-span-2 flex gap-3">
-                <button type="submit" class="bg-gold text-white font-semibold px-6 py-3 rounded-xl hover:bg-golddark transition shadow">💾 Crear promoción</button>
-                <a href="promociones.php" class="px-6 py-3 rounded-xl border border-navy/20 font-semibold text-navy hover:bg-nudelight transition">Cancelar</a>
-            </div>
-        </form>
+                <footer class="panel-product-modal-footer">
+                    <a href="promociones.php" class="panel-modal-cancel">Cancelar</a>
+                    <button type="submit" class="panel-modal-save">Crear promoción</button>
+                </footer>
+            </form>
+        </section>
     </div>
 <?php endif; ?>
 
@@ -170,16 +164,16 @@ panel_header('Promociones', 'promociones');
         Aún no hay promociones. Crea la primera con "+ Nueva promoción".
     </div>
 <?php else: ?>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="panel-record-grid grid grid-cols-1 md:grid-cols-2 gap-4">
         <?php foreach ($promotions as $p):
             $now = time();
             $live = !empty($p['active']) && strtotime($p['starts_at']) <= $now && strtotime($p['expires_at']) >= $now;
         ?>
-            <div class="bg-white rounded-2xl shadow-sm border border-nude p-5 <?= $live ? '' : 'opacity-75' ?>">
+            <div class="panel-record-card bg-white rounded-2xl shadow-sm border border-nude p-5 <?= $live ? '' : 'opacity-75' ?>">
                 <div class="flex items-start justify-between gap-2">
                     <div>
                         <h3 class="font-semibold text-navy"><?= e($p['title_es']) ?></h3>
-                        <p class="text-xs" style="color:rgba(30,58,95,.5)"><?= e($p['title_en'] ?? '') ?></p>
+                        <p class="text-xs" style="color:rgba(0, 127, 157,.5)"><?= e($p['title_en'] ?? '') ?></p>
                     </div>
                     <span class="text-xs font-bold px-2 py-1 rounded-full shrink-0
                         <?= $live ? 'bg-green-100 text-green-700' : (!empty($p['active']) ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500') ?>">
@@ -191,7 +185,7 @@ panel_header('Promociones', 'promociones');
                     <?= $p['discount_type'] === 'percent' ? '-' . (0 + $p['discount_value']) . '%' : '-' . format_cop($p['discount_value']) ?>
                 </p>
 
-                <div class="text-xs mt-2" style="color:rgba(30,58,95,.6)">
+                <div class="text-xs mt-2" style="color:rgba(0, 127, 157,.6)">
                     <p>🗂️ <?= e($p['categories']['name_es'] ?? 'Todo el catálogo') ?></p>
                     <p>📅 <?= date('d/m/Y', strtotime($p['starts_at'])) ?> → <?= date('d/m/Y', strtotime($p['expires_at'])) ?></p>
                 </div>

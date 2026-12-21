@@ -22,17 +22,6 @@ function format_cop($amount): string
 }
 
 /**
- * Responde JSON y termina la ejecución (usado por /api).
- */
-function json_out($data, int $status = 200): void
-{
-    http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
-    exit;
-}
-
-/**
  * Redirección segura dentro del sitio.
  */
 function redirect(string $path): void
@@ -90,17 +79,6 @@ function require_login(): void
 {
     if (!is_logged_in()) {
         redirect(BASE_URL . '/login.php');
-    }
-}
-
-/**
- * Exige un rol específico (empleado o superadmin); si no, redirige al inicio.
- */
-function require_role(string ...$roles): void
-{
-    require_login();
-    if (!has_role(...$roles)) {
-        redirect(BASE_URL . '/index.php');
     }
 }
 
@@ -223,6 +201,8 @@ function flash_render(): string
     $isError = $flash['type'] === 'error';
     $bg   = $isError ? 'bg-red-50 border-red-300 text-red-700' : 'bg-green-50 border-green-300 text-green-700';
     $icon = $isError ? '⚠️' : '✅';
-    return '<div class="' . $bg . ' border rounded-xl px-4 py-3 text-sm font-medium mb-6" role="alert">'
+    $role = $isError ? 'alert' : 'status';
+    $live = $isError ? 'assertive' : 'polite';
+    return '<div class="' . $bg . ' border rounded-xl px-4 py-3 text-sm font-medium mb-6" role="' . $role . '" aria-live="' . $live . '">'
          . $icon . ' ' . e($flash['message']) . '</div>';
 }

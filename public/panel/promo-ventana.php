@@ -13,11 +13,6 @@ require_once dirname(__DIR__, 2) . '/app/panel/layout.php';
 require_once dirname(__DIR__, 2) . '/app/includes/promo-modal.php';
 panel_require_staff();
 
-if (!is_super()) {
-    flash_set('error', 'Esta sección es exclusiva del superadmin.');
-    redirect(BASE_URL . '/panel/index.php');
-}
-
 /** Devuelve el índice de un diseño por su id (o -1). */
 function promo_modal_index_of(array $designs, string $id): int
 {
@@ -45,9 +40,9 @@ function promo_modal_from_post(): array
         'halign'          => (string) ($_POST['halign'] ?? 'center'),
         'title_color'     => (string) ($_POST['title_color'] ?? '#FFFFFF'),
         'message_color'   => (string) ($_POST['message_color'] ?? '#FFFFFF'),
-        'overlay'         => (string) ($_POST['overlay'] ?? '#1E3A5F'),
+        'overlay'         => (string) ($_POST['overlay'] ?? '#007F9D'),
         'overlay_opacity' => (int) ($_POST['overlay_opacity'] ?? 40),
-        'bg_color'        => (string) ($_POST['bg_color'] ?? '#1E3A5F'),
+        'bg_color'        => (string) ($_POST['bg_color'] ?? '#007F9D'),
     ]);
 }
 
@@ -231,7 +226,7 @@ panel_header('Ventana promocional', 'promo-ventana');
     <div class="bg-white rounded-2xl shadow-sm border border-nude p-4 sm:p-5 mb-6 flex flex-wrap items-center gap-3 justify-between">
         <div class="text-sm text-navy">
             <p class="font-semibold">🖼️ Diseño de la ventana promocional</p>
-            <p class="text-xs mt-1" style="color:rgba(30,58,95,.6)">
+            <p class="text-xs mt-1" style="color:rgba(0, 127, 157,.6)">
                 La ventana muestra solo la imagen de fondo y el mensaje (sin botones y sin scrollbar).
                 Mínimo <b>1</b> activa · máximo <b>3</b> activas · hoy: <b><?= $activeCount ?></b> activa<?= $activeCount === 1 ? '' : 's' ?>.
             </p>
@@ -369,7 +364,7 @@ panel_header('Ventana promocional', 'promo-ventana');
                     <label class="flex items-center gap-2 text-sm text-navy">
                         <input type="checkbox" name="active" value="1" class="w-4 h-4 accent-[#C9A227]" <?= !empty($editing['active']) ? 'checked' : '' ?>>
                         Mostrar esta ventana en el inicio
-                        <span class="text-xs" style="color:rgba(30,58,95,.55)">(mínimo 1 y máximo 3 activas)</span>
+                        <span class="text-xs" style="color:rgba(0, 127, 157,.55)">(mínimo 1 y máximo 3 activas)</span>
                     </label>
 
                     <div class="flex gap-3 pt-1">
@@ -398,7 +393,7 @@ panel_header('Ventana promocional', 'promo-ventana');
                             </svg>
                         </span>
                     </div>
-                    <p class="text-xs mt-3" style="color:rgba(30,58,95,.55)">
+                    <p class="text-xs mt-3" style="color:rgba(0, 127, 157,.55)">
                         La ventana no tiene botones ni scroll: siempre se ve completa con su imagen de fondo. La X es solo para cerrarla.
                     </p>
                 </div>
@@ -413,9 +408,9 @@ panel_header('Ventana promocional', 'promo-ventana');
                 Aún no hay ventanas. Crea la primera con "+ Nueva ventana".
             </div>
         <?php else: ?>
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div class="panel-record-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 <?php foreach ($designs as $d): ?>
-                    <div class="bg-white rounded-2xl shadow-sm border <?= !empty($d['active']) ? 'border-gold' : 'border-nude' ?> p-4 <?= !empty($d['active']) ? '' : 'opacity-80' ?>">
+                    <div class="panel-record-card bg-white rounded-2xl shadow-sm border <?= !empty($d['active']) ? 'border-gold' : 'border-nude' ?> p-4 <?= !empty($d['active']) ? '' : 'opacity-80' ?>">
                         <!-- Miniatura -->
                         <div class="promo-preview" style="background-color: <?= e($d['bg_color']) ?>; font-family: <?= e(promo_modal_font_family($d['font'])) ?>;">
                             <div class="promo-modal-image" <?= $d['image'] !== '' ? 'style="background-image: url(\'' . e(promo_modal_image_url($d)) . '\');"' : '' ?>></div>
@@ -432,7 +427,7 @@ panel_header('Ventana promocional', 'promo-ventana');
                                 <?= !empty($d['active']) ? 'ACTIVA' : 'INACTIVA' ?>
                             </span>
                         </div>
-                        <p class="text-xs mt-1 truncate" style="color:rgba(30,58,95,.55)"><?= e($d['title']) ?></p>
+                        <p class="text-xs mt-1 truncate" style="color:rgba(0, 127, 157,.55)"><?= e($d['title']) ?></p>
 
                         <div class="flex gap-2 mt-3">
                             <form method="post" action="promo-ventana.php" class="flex-1">

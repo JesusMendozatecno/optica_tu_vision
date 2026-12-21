@@ -46,7 +46,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
         </div>
 
         <div class="bg-white rounded-2xl shadow-md border border-nude p-6 sm:p-8 relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-1.5 h-full" style="background:#1E3A5F"></div>
+            <div class="absolute top-0 left-0 w-1.5 h-full" style="background:#007F9D"></div>
             <div class="pl-3">
                 <div class="text-4xl">🔭</div>
                 <h2 class="font-display text-xl font-bold text-navy mt-3"><?= t('about_vision') ?></h2>
@@ -69,7 +69,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
                 <div class="bg-page rounded-2xl p-6 text-center border border-nude hover:border-gold hover:shadow-lg transition">
                     <div class="text-4xl"><?= $v['icon'] ?></div>
                     <h3 class="font-semibold text-navy mt-3"><?= e($v['title']) ?></h3>
-                    <p class="text-sm mt-2" style="color:rgba(30,58,95,.6)"><?= e($v['desc']) ?></p>
+                    <p class="text-sm mt-2" style="color:rgba(0, 127, 157,.6)"><?= e($v['desc']) ?></p>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -110,7 +110,7 @@ include dirname(__DIR__) . '/app/includes/header.php';
 <section class="max-w-7xl mx-auto px-4 py-10 sm:py-14">
     <div class="rounded-3xl overflow-hidden shadow-xl grid md:grid-cols-2">
         <!-- Texto -->
-        <div class="p-8 sm:p-10 text-white" style="background:linear-gradient(135deg,#1E3A5F,#2E5E9E)">
+        <div class="p-8 sm:p-10 text-white" style="background:linear-gradient(135deg,#007F9D,#006E88)">
             <h2 class="font-display text-2xl font-bold"><?= e(OPTICA_NAME) ?></h2>
             <div class="gold-rule mt-3"></div>
             <ul class="mt-6 space-y-4 text-sm text-white/90">

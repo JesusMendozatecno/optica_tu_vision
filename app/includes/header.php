@@ -14,10 +14,11 @@ $pageDesc   = $pageDesc   ?? t('hero_subtitle');
 
 $user = current_user();
 $tailwindCssPath = dirname(__DIR__, 2) . '/public/assets/css/tailwind.css';
+$stylesCssPath = dirname(__DIR__, 2) . '/public/assets/css/styles.css';
 
 // Logo real (adaptado a la paleta del sitio); si no existe, placeholder
 $logoFile = dirname(__DIR__, 2) . '/public/assets/img/logo.png';
-$logoUrl  = file_exists($logoFile) ? asset('img/logo.png') : asset('img/logo-placeholder.svg');
+$logoUrl  = file_exists($logoFile) ? asset('img/logo.png') . '?v=' . filemtime($logoFile) : asset('img/logo-placeholder.svg');
 
 $navItems = [
     'home'     => ['url' => BASE_URL . '/index.php',     'label' => t('nav_home')],
@@ -26,7 +27,7 @@ $navItems = [
     'contact'  => ['url' => BASE_URL . '/contacto.php',  'label' => t('nav_contact')],
     'about'    => ['url' => BASE_URL . '/nosotros.php',  'label' => t('nav_about')],
 ];
-$visibleNavItems = $user ? $navItems : ['home' => $navItems['home']];
+$visibleNavItems = $user ? $navItems : ['home' => $navItems['home'], 'catalog' => $navItems['catalog']];
 $langUrl = (function () {
     $newLang = lang_code() === 'es' ? 'en' : 'es';
     $base = strtok($_SERVER['REQUEST_URI'] ?? '', '?');
@@ -91,22 +92,22 @@ $canonicalUrl = rtrim(SITE_URL, '/') . $canonicalPath;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <?php $cssVersion = max((int) @filemtime($tailwindCssPath), (int) @filemtime(__FILE__)); ?>
+    <?php $cssVersion = max((int) @filemtime($tailwindCssPath), (int) @filemtime($stylesCssPath), (int) @filemtime(__FILE__)); ?>
     <link rel="stylesheet" href="<?= e(asset('css/tailwind.css') . '?v=' . $cssVersion) ?>">
     <link rel="stylesheet" href="<?= e(asset('css/styles.css') . '?v=' . $cssVersion) ?>">
 </head>
-<body class="bg-page text-navy font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-page text-navy font-sans antialiased min-h-screen flex flex-col <?= $activePage === 'home' ? 'home-page' : '' ?>">
 
 <!-- ===== Header principal unificado ===== -->
-<header class="bg-navy text-white shadow-sm sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-1 sm:gap-3">
+<header class="site-header bg-navy text-white shadow-sm sticky top-0 z-40">
+    <div class="site-header-inner">
         <!-- Logo -->
-        <a href="<?= BASE_URL ?>/index.php" class="flex items-center gap-2 shrink-0" aria-label="<?= e(OPTICA_NAME) ?>">
-            <img src="<?= e($logoUrl) ?>" alt="<?= e(OPTICA_NAME) ?>" class="h-7 sm:h-9 xl:h-11 w-auto">
+        <a href="<?= BASE_URL ?>/index.php" class="site-header-brand" aria-label="<?= e(OPTICA_NAME) ?>">
+            <img src="<?= e($logoUrl) ?>" alt="<?= e(OPTICA_NAME) ?>" class="site-header-logo">
         </a>
 
-        <!-- Menú de escritorio (centrado) -->
-        <nav class="hidden xl:flex flex-1 items-center justify-center gap-8" aria-label="Principal">
+        <!-- Menú de escritorio (centrado en la página: columna central del grid) -->
+        <nav class="hidden xl:flex items-center justify-center gap-3" aria-label="Principal">
             <?php foreach ($visibleNavItems as $key => $item): ?>
                 <a href="<?= e($item['url']) ?>"
                    class="text-sm font-medium whitespace-nowrap transition <?= $activePage === $key ? 'text-gold font-semibold border-b-2 border-gold pb-2' : 'text-white hover:text-gold' ?>">
@@ -116,29 +117,30 @@ $canonicalUrl = rtrim(SITE_URL, '/') . $canonicalPath;
         </nav>
 
         <!-- Contacto, idioma y acciones -->
-        <div class="flex items-center gap-1 sm:gap-2 xl:gap-3 shrink-0">
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0 justify-end">
             <a href="tel:<?= e(preg_replace('/\s+/', '', OPTICA_PHONE)) ?>"
                aria-label="Llamar a <?= e(OPTICA_PHONE) ?>"
-               class="hidden sm:inline-flex items-center gap-2 text-sm font-medium hover:text-gold transition whitespace-nowrap">
+               class="hidden sm:inline-flex items-center gap-1 text-sm font-medium hover:text-gold transition whitespace-nowrap">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 0 1 2-2h3.3a1 1 0 0 1 1 .8l.7 3.2a1 1 0 0 1-.5 1.1L7.4 9.5a11 11 0 0 0 7.1 7.1l1.4-2.1a1 1 0 0 1 1.1-.5l3.2.7a1 1 0 0 1 .8 1V19a2 2 0 0 1-2 2h-1C9.2 21 3 14.8 3 7V5Z"/>
                 </svg>
                 <span class="hidden lg:inline"><?= e(OPTICA_PHONE) ?></span>
             </a>
             <a href="<?= e($langUrl) ?>"
-               class="border border-white/40 rounded-full px-2 sm:px-3 py-0.5 leading-5 hover:bg-white hover:text-navy transition font-semibold text-xs sm:text-sm"
+               class="border border-white/40 rounded-full px-2 py-0.5 leading-5 hover:bg-white hover:text-navy transition font-semibold text-xs sm:text-sm"
                aria-label="<?= t('lang_label') ?>">
                 <?= lang_code() === 'es' ? 'EN' : 'ES' ?>
             </a>
 
             <?php if ($user): ?>
                 <?php if (has_role('empleado', 'superadmin')): ?>
-                    <a href="<?= BASE_URL ?>/panel/index.php" class="hidden xl:inline-flex items-center gap-1 border border-white/40 bg-white/10 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-white hover:text-navy transition whitespace-nowrap">
+                    <a href="<?= BASE_URL ?>/panel/index.php" class="hidden xl:inline-flex items-center gap-1 border border-white/40 bg-white/10 text-white text-sm font-semibold px-3 py-2 rounded-lg hover:bg-white hover:text-navy transition whitespace-nowrap">
                         <?= t('btn_panel') ?>
                     </a>
                 <?php endif; ?>
-                <span class="hidden 2xl:inline text-sm text-white/80 max-w-[140px] truncate">👋 <?= e($user['name']) ?></span>
-                <a href="<?= BASE_URL ?>/logout.php" class="hidden xl:inline-flex text-sm font-semibold text-white border border-white/40 px-4 py-2 rounded-lg hover:bg-white hover:text-navy transition whitespace-nowrap">
+                <!-- Saludo oculto: estorba el centrado del menú en pantallas anchas -->
+                <span class="hidden text-sm text-white/80 max-w-[140px] truncate" aria-hidden="true">👋 <?= e($user['name']) ?></span>
+                <a href="<?= BASE_URL ?>/logout.php" class="hidden xl:inline-flex text-sm font-semibold text-white border border-white/40 px-3 py-2 rounded-lg hover:bg-white hover:text-navy transition whitespace-nowrap">
                     <?= t('btn_logout') ?>
                 </a>
             <?php else: ?>

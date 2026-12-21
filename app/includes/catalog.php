@@ -4,9 +4,8 @@
  *
  * Regla de negocio (SPEC §10.2): los descuentos NO son acumulables.
  * Se evalúa en este orden y se aplica SOLO el mejor:
- *   1. discount_price del producto
- *   2. Promoción vigente (por categoría o total)
- *   3. Descuento general del superadmin (por producto o total)
+ *   1. Promoción vigente (por categoría o total)
+ *   2. El descuento más reciente del superadmin que aplique al producto
  * (El cupón del cliente se valida aparte en "Mis descuentos")
  */
 
@@ -16,62 +15,6 @@ require_once __DIR__ . '/bootstrap.php';
 function supabase_configured(): bool
 {
     return SUPABASE_URL !== '' && (SUPABASE_PUBLISHABLE_KEY !== '' || SUPABASE_ANON_KEY !== '');
-}
-
-/**
- * Productos de EJEMPLO en formato normalizado (para cuando no hay .env).
- * Mismo formato que normalize_product() para reutilizar el mismo HTML.
- */
-function static_demo_products(): array
-{
-    $items = [
-        ['id' => 1, 'name' => 'Armazón Clásico Dorado',  'brand' => 'VistaLuxe',  'cat' => 'graduados',  'price' => 189000, 'sale' => 149000, 'rating' => 4.8, 'reviews_count' => 24, 'img' => 'armazon-rosa-caja.jpg'],
-        ['id' => 2, 'name' => 'Armazón Ultraliviano',    'brand' => 'AirFlex',    'cat' => 'graduados',  'price' => 210000, 'sale' => null,   'rating' => 4.6, 'reviews_count' => 12, 'img' => 'armazon-transparente.jpg'],
-        ['id' => 3, 'name' => 'Armazón Clásico Azul',    'brand' => 'VistaLuxe',  'cat' => 'graduados',  'price' => 165000, 'sale' => null,   'rating' => 4.4, 'reviews_count' => 9,  'img' => 'armazon-gris-oliva.jpg'],
-        ['id' => 4, 'name' => 'Armazón Redondo Vintage', 'brand' => 'RetroOptics','cat' => 'graduados',  'price' => 175000, 'sale' => 139000, 'rating' => 4.7, 'reviews_count' => 16, 'img' => 'armazon-humo-caja.jpg'],
-        ['id' => 5, 'name' => 'Armazón Infantil Flexible','brand' => 'KidVision',  'cat' => 'graduados',  'price' => 98000,  'sale' => null,   'rating' => 4.9, 'reviews_count' => 21, 'img' => 'armazon-rosa.jpg'],
-        ['id' => 6, 'name' => 'Armazón Ejecutivo Titanio','brand' => 'ProFrame',   'cat' => 'graduados',  'price' => 289000, 'sale' => 245000, 'rating' => 4.8, 'reviews_count' => 31, 'img' => 'armazon-gris-humo.jpg'],
-        ['id' => 7, 'name' => 'Lente Solar Oversize',    'brand' => 'UrbanShade', 'cat' => 'sol',        'price' => 145000, 'sale' => null,   'rating' => 4.6, 'reviews_count' => 14, 'img' => 'solar-clipon-amarillo.jpg'],
-        ['id' => 8, 'name' => 'Lente Deportivo Pro',     'brand' => 'SportOptic', 'cat' => 'sol',        'price' => 198000, 'sale' => 165000, 'rating' => 4.7, 'reviews_count' => 19, 'img' => 'solar-clipon-negro.jpg'],
-        ['id' => 9, 'name' => 'Estuche Rígido Clásico',  'brand' => 'ProFrame',   'cat' => 'accesorios', 'price' => 35000,  'sale' => null,   'rating' => 4.8, 'reviews_count' => 26, 'img' => 'estuches-lentes.jpg'],
-    ];
-
-    return array_map(function ($p) {
-        $final      = $p['sale'] ?? $p['price'];
-        $has        = $p['sale'] !== null;
-        $catNames   = [
-            'graduados'  => ['Lentes con graduación', 'Prescription glasses'],
-            'sol'        => ['Lentes de sol', 'Sunglasses'],
-            'contacto'   => ['Lentes de contacto', 'Contact lenses'],
-            'accesorios' => ['Accesorios', 'Accessories'],
-        ];
-        $idx = lang_code() === 'en' ? 1 : 0;
-
-        return [
-            'id'             => $p['id'],
-            'name'           => $p['name'],
-            'brand'          => $p['brand'],
-            'cat'            => $p['cat'],
-            'cat_name'       => $catNames[$p['cat']][$idx] ?? '',
-            'image'          => !empty($p['img'])
-                ? asset('img/products/' . $p['img'])
-                : asset('img/products/' . $p['cat'] . '.svg'),
-            'price'          => (float) $p['price'],
-            'final'          => (float) $final,
-            'has_discount'   => $has,
-            'percent'        => $has ? (int) round((1 - $final / $p['price']) * 100) : 0,
-            'savings'        => $has ? $p['price'] - $final : 0,
-            'discount_label' => null,
-            'rating'         => $p['rating'],
-            'reviews_count'  => $p['reviews_count'],
-            'stock'          => 10,
-            'featured'       => true,
-            'description'    => lang_code() === 'en'
-                ? 'Sample product — replace it from the admin panel with your real catalog.'
-                : 'Producto de ejemplo — reemplázalo desde el panel de administración con tu catálogo real.',
-            'raw'            => [],
-        ];
-    }, $items);
 }
 
 /** URL de imagen del producto (acepta rutas relativas o absolutas). */
@@ -157,6 +100,38 @@ function fetch_active_promotions(): array
     }));
 }
 
+/** Cupones vigentes para mostrar como ofertas públicas en la página de inicio. */
+function fetch_home_coupons(): array
+{
+    if (!supabase_configured() || SUPABASE_SERVICE_KEY === '') {
+        return [];
+    }
+
+    $res = supabase_request('GET', 'rest/v1/coupons', null, [
+        'select' => 'code,discount_type,discount_value,starts_at,expires_at,max_uses,used_count',
+        'active' => 'eq.true',
+        'order' => 'expires_at.asc.nullslast',
+        'limit' => '12',
+    ], true);
+    if (!$res['ok'] || !is_array($res['data'])) {
+        error_log(sprintf(
+            'Home coupons query failed (HTTP %d): %s',
+            (int) ($res['status'] ?? 0),
+            trim((string) ($res['error'] ?? 'Unknown Supabase error'))
+        ));
+        return [];
+    }
+
+    $now = time();
+    return array_values(array_filter($res['data'], function ($coupon) use ($now) {
+        $notStarted = empty($coupon['starts_at']) || strtotime($coupon['starts_at']) <= $now;
+        $notExpired = empty($coupon['expires_at']) || strtotime($coupon['expires_at']) >= $now;
+        $notUsedUp = empty($coupon['max_uses'])
+            || (int) ($coupon['used_count'] ?? 0) < (int) $coupon['max_uses'];
+        return $notStarted && $notExpired && $notUsedUp;
+    }));
+}
+
 /** Descuentos generales del superadmin vigentes. */
 function fetch_active_admin_discounts(): array
 {
@@ -171,6 +146,35 @@ function fetch_active_admin_discounts(): array
     if (!$res['ok'] || !is_array($res['data'])) {
         return [];
     }
+
+    $discountIds = array_map(static function (array $discount): int {
+        return (int) $discount['id'];
+    }, $res['data']);
+    if ($discountIds) {
+        $discountIndexes = [];
+        foreach ($res['data'] as $index => $discount) {
+            $discountIndexes[(int) $discount['id']] = $index;
+        }
+        $links = supabase_get('rest/v1/admin_discount_products', [
+            'select' => 'discount_id,product_id',
+            'discount_id' => 'in.(' . implode(',', $discountIds) . ')',
+        ]);
+        if ($links['ok'] && is_array($links['data'])) {
+            foreach ($links['data'] as $link) {
+                $discountId = (int) $link['discount_id'];
+                if (isset($discountIndexes[$discountId])) {
+                    $res['data'][$discountIndexes[$discountId]]['_product_ids'][] = (int) $link['product_id'];
+                }
+            }
+        } else {
+            error_log(sprintf(
+                'Could not load admin discount product links (HTTP %d): %s',
+                (int) ($links['status'] ?? 0),
+                trim((string) ($links['error'] ?? 'Unknown Supabase error'))
+            ));
+        }
+    }
+
     $now = time();
     return array_values(array_filter($res['data'], function ($d) use ($now) {
         $startOk = empty($d['starts_at']) || strtotime($d['starts_at']) <= $now;
@@ -214,7 +218,10 @@ function fetch_products_raw(): array
         'order'  => 'created_at.desc',
         'limit'  => '500',
     ]);
-    return ($res['ok'] && is_array($res['data'])) ? $res['data'] : [];
+    if (!$res['ok'] || !is_array($res['data'])) {
+        return [];
+    }
+    return $res['data'];
 }
 
 /** Un solo producto por ID (con categoría). */
@@ -226,6 +233,7 @@ function fetch_product_raw(int $id): ?array
     $res = supabase_get('rest/v1/products', [
         'select' => '*,categories(name_es,name_en,slug,icon)',
         'id'     => 'eq.' . $id,
+        'active' => 'eq.true',
         'limit'  => '1',
     ]);
     if ($res['ok'] && is_array($res['data']) && $res['data']) {
@@ -269,15 +277,7 @@ function compute_discount(array $product, array $promotions, array $adminDiscoun
     $original = (float) $product['price'];
     $best     = ['final' => $original, 'label' => null];
 
-    // 1) Precio con descuento directo del producto
-    if (!empty($product['discount_price'])) {
-        $f = (float) $product['discount_price'];
-        if ($f < $best['final']) {
-            $best = ['final' => $f, 'label' => null];
-        }
-    }
-
-    // 2) Promociones vigentes (por categoría o todo el catálogo)
+    // 1) Promociones vigentes (por categoría o todo el catálogo)
     foreach ($promotions as $pr) {
         if (!empty($pr['category_id']) && (int) $pr['category_id'] !== (int) $product['category_id']) {
             continue;
@@ -288,14 +288,37 @@ function compute_discount(array $product, array $promotions, array $adminDiscoun
         }
     }
 
-    // 3) Descuentos del superadmin (por producto o catálogo completo)
+    // 2) Solo se aplica el descuento más reciente que incluya este producto.
+    $currentAdminDiscount = null;
+    $currentAdminDiscountKey = [-1, -1];
     foreach ($adminDiscounts as $d) {
-        if (!empty($d['product_id']) && (int) $d['product_id'] !== (int) $product['id']) {
+        $hasProductLinks = !empty($d['_product_ids']);
+        if ($hasProductLinks && !in_array((int) $product['id'], $d['_product_ids'], true)) {
             continue;
         }
-        $f = apply_discount_value($original, (string) $d['discount_type'], (float) $d['discount_value']);
+        if (!$hasProductLinks && array_key_exists('applies_to_all', $d) && !$d['applies_to_all']) {
+            continue;
+        }
+        if (!$hasProductLinks && !empty($d['product_id']) && (int) $d['product_id'] !== (int) $product['id']) {
+            continue;
+        }
+
+        $createdAt = strtotime((string) ($d['created_at'] ?? '')) ?: 0;
+        $discountKey = [$createdAt, (int) ($d['id'] ?? 0)];
+        if ($discountKey > $currentAdminDiscountKey) {
+            $currentAdminDiscount = $d;
+            $currentAdminDiscountKey = $discountKey;
+        }
+    }
+
+    if ($currentAdminDiscount !== null) {
+        $f = apply_discount_value(
+            $original,
+            (string) $currentAdminDiscount['discount_type'],
+            (float) $currentAdminDiscount['discount_value']
+        );
         if ($f < $best['final']) {
-            $best = ['final' => $f, 'label' => $d['title'] ?? 'Descuento'];
+            $best = ['final' => $f, 'label' => $currentAdminDiscount['title'] ?? 'Descuento'];
         }
     }
 
@@ -342,16 +365,26 @@ function normalize_product(array $p, array $ctx): array
     ];
 }
 
-/** Carga promociones + descuentos + reseñas (una sola vez por página). */
+/** Carga promociones y descuentos (una sola vez por página). */
+function load_price_context(): array
+{
+    static $priceContext = null;
+    if ($priceContext === null) {
+        $priceContext = [
+            'promotions' => fetch_active_promotions(),
+            'discounts'  => fetch_active_admin_discounts(),
+        ];
+    }
+    return $priceContext;
+}
+
+/** Carga el contexto completo del catálogo, incluyendo calificaciones. */
 function load_catalog_context(): array
 {
     static $ctx = null;
     if ($ctx === null) {
-        $ctx = [
-            'promotions' => fetch_active_promotions(),
-            'discounts'  => fetch_active_admin_discounts(),
-            'ratings'    => fetch_ratings_map(),
-        ];
+        $ctx = load_price_context();
+        $ctx['ratings'] = fetch_ratings_map();
     }
     return $ctx;
 }
@@ -366,7 +399,7 @@ function get_catalog_products(array $filters = []): array
     if (supabase_configured()) {
         $items = array_map(fn($p) => normalize_product($p, $ctx), fetch_products_raw());
     } else {
-        $items = static_demo_products(); // demo sin .env
+        $items = [];
     }
 
     // Destacados (home: 8)
@@ -425,44 +458,56 @@ function get_catalog_products(array $filters = []): array
 // RENDER: tarjeta de producto (compartida: home + catálogo)
 // ============================================================
 
-function render_product_card(array $p): void
+function render_product_card(array $p, bool $showcase = false): void
 {
     ?>
-    <article class="card-product bg-white rounded-2xl overflow-hidden shadow-md border relative" style="border-color:#E8D5C4">
+    <article class="<?= $showcase ? 'featured-product-card' : 'card-product bg-white rounded-2xl overflow-hidden shadow-md border relative' ?>" <?= $showcase ? '' : 'style="border-color:#E8D5C4"' ?>>
+        <?php if ($showcase && !empty($p['featured'])): ?>
+            <span class="featured-product-badge" aria-label="<?= e(t('featured_badge')) ?>">
+                <span aria-hidden="true">☆</span> <?= e(t('featured_badge')) ?>
+            </span>
+        <?php endif; ?>
         <?php if ($p['has_discount']): ?>
+            <?php if ($showcase): ?>
+                <span class="featured-product-discount">-<?= $p['percent'] ?>%</span>
+            <?php else: ?>
             <span class="badge-discount absolute top-3 left-3 z-10 text-xs px-3 py-1 rounded-full">-<?= $p['percent'] ?>%</span>
+            <?php endif; ?>
         <?php endif; ?>
 
-        <a href="<?= BASE_URL ?>/producto.php?id=<?= $p['id'] ?>" class="block">
-            <img src="<?= e($p['image']) ?>" alt="<?= e($p['name']) ?>" class="w-full object-cover" style="aspect-ratio:1/1" loading="lazy">
+        <a href="<?= BASE_URL ?>/producto.php?id=<?= $p['id'] ?>" class="<?= $showcase ? 'featured-product-image-link' : 'block' ?>">
+            <img src="<?= e($p['image']) ?>" alt="<?= e($p['name']) ?>" class="<?= $showcase ? 'featured-product-image' : 'product-card-image' ?>" loading="lazy">
         </a>
 
-        <div class="p-4">
-            <p class="text-xs uppercase tracking-wide" style="color:rgba(30,58,95,.5)"><?= e($p['brand']) ?></p>
-            <h3 class="font-semibold leading-tight mt-1">
+        <div class="<?= $showcase ? 'featured-product-details' : 'p-4' ?>">
+            <?php if (!$showcase): ?>
+                <p class="text-xs uppercase tracking-wide" style="color:rgba(0, 127, 157,.5)"><?= e($p['brand']) ?></p>
+            <?php endif; ?>
+            <h3 class="<?= $showcase ? 'featured-product-title' : 'font-semibold leading-tight mt-1' ?>">
                 <a href="<?= BASE_URL ?>/producto.php?id=<?= $p['id'] ?>" class="hover:text-golddark transition"><?= e($p['name']) ?></a>
             </h3>
 
-            <div class="flex items-center gap-1 mt-2 text-sm">
-                <?= star_rating($p['rating']) ?>
-                <span style="color:rgba(30,58,95,.5)" class="text-xs">(<?= (int) $p['reviews_count'] ?>)</span>
-            </div>
+            <?php if (!$showcase): ?>
+                <div class="flex items-center gap-1 mt-2 text-sm">
+                    <?= star_rating($p['rating']) ?>
+                    <span style="color:rgba(0, 127, 157,.5)" class="text-xs">(<?= (int) $p['reviews_count'] ?>)</span>
+                </div>
+            <?php endif; ?>
 
-            <div class="mt-3 flex items-baseline gap-2 flex-wrap">
+            <div class="<?= $showcase ? 'featured-product-price' : 'mt-3 flex items-baseline gap-2 flex-wrap' ?>">
                 <?php if ($p['has_discount']): ?>
                     <span class="price-old text-sm"><?= format_cop($p['price']) ?></span>
-                    <span class="text-xl font-bold" style="color:#A8861E"><?= format_cop($p['final']) ?></span>
+                    <span class="<?= $showcase ? 'featured-product-current-price' : 'text-xl font-bold' ?>" <?= $showcase ? '' : 'style="color:#A8861E"' ?>><?= format_cop($p['final']) ?></span>
                 <?php else: ?>
-                    <span class="text-xl font-bold text-navy"><?= format_cop($p['final']) ?></span>
+                    <span class="<?= $showcase ? 'featured-product-current-price' : 'text-xl font-bold text-navy' ?>"><?= format_cop($p['final']) ?></span>
                 <?php endif; ?>
             </div>
 
             <a href="<?= BASE_URL ?>/producto.php?id=<?= $p['id'] ?>"
-               class="mt-4 block text-center font-semibold text-sm py-2.5 rounded-xl transition"
-               style="background:#F5EDE4;color:#1E3A5F"
-               onmouseover="this.style.background='#C9A227';this.style.color='#fff'"
-               onmouseout="this.style.background='#F5EDE4';this.style.color='#1E3A5F'">
+               class="<?= $showcase ? 'featured-product-link' : 'mt-4 block text-center font-semibold text-sm py-2.5 rounded-xl transition' ?>"
+               <?= $showcase ? '' : 'style="background:#F5EDE4;color:#007F9D" onmouseover="this.style.background=\'#C9A227\';this.style.color=\'#fff\'" onmouseout="this.style.background=\'#F5EDE4\';this.style.color=\'#007F9D\'"' ?>>
                 <?= t('view_product') ?>
+                <?php if ($showcase): ?><span aria-hidden="true">→</span><?php endif; ?>
             </a>
         </div>
     </article>

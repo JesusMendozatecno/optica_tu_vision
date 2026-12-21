@@ -206,7 +206,7 @@ CREATE TABLE products (
   description_es  TEXT,
   description_en  TEXT,
   price           NUMERIC(12,2) NOT NULL,        -- COP, IVA incluido
-  discount_price  NUMERIC(12,2),                 -- precio con descuento (NULL = sin descuento)
+  discount_price  NUMERIC(12,2),                 -- campo legado; la aplicación calcula el precio desde Descuentos
   image_url       VARCHAR(500),
   stock           INTEGER NOT NULL DEFAULT 0,
   featured        BOOLEAN NOT NULL DEFAULT FALSE, -- aparece en home (8 destacados)
@@ -266,18 +266,25 @@ CREATE TABLE promotions (
   created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Descuentos creados por el superadmin (catálogo general o por producto)
+-- Descuentos creados por el superadmin (catálogo general o varios productos)
 CREATE TABLE admin_discounts (
   id              SERIAL PRIMARY KEY,
   title           VARCHAR(120) NOT NULL,
   discount_type   VARCHAR(10) NOT NULL,  -- 'percent' | 'fixed'
   discount_value  NUMERIC(12,2) NOT NULL,
-  product_id      INTEGER REFERENCES products(id), -- NULL = catálogo completo
+  product_id      INTEGER REFERENCES products(id), -- Compatibilidad con descuentos anteriores
+  applies_to_all  BOOLEAN NOT NULL DEFAULT TRUE,
   starts_at       TIMESTAMPTZ,
   expires_at      TIMESTAMPTZ,
   active          BOOLEAN NOT NULL DEFAULT TRUE,
   created_by      UUID REFERENCES profiles(id),
   created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE admin_discount_products (
+  discount_id  INTEGER NOT NULL REFERENCES admin_discounts(id) ON DELETE CASCADE,
+  product_id   INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  PRIMARY KEY (discount_id, product_id)
 );
 
 -- Contacto (mensajes del formulario)
@@ -446,10 +453,11 @@ CREATE INDEX idx_promotions_active   ON promotions(active, starts_at, expires_at
 
 - **Login con rol `empleado` o `superadmin`.**
 - **Dashboard:** gráficos de clientes nuevos, productos, reseñas recientes, cupones usados, productos más vistos.
-- **Productos:** alta, edición, baja (borrado lógico), imagen, destacado.
+- **Productos:** alta, edición, baja (borrado lógico), imagen, destacado y precio de descuento calculado.
+- **Categorías:** sección independiente para crear categorías de productos.
 - **Cupones:** crear con código, tipo (%/monto), límite de usos, fechas.
 - **Promociones:** crear con fechas de vigencia (superadmin).
-- **Descuentos (superadmin):** crear/editar/desactivar descuentos por producto o catálogo completo — **§11**.
+- **Descuentos (superadmin):** crear/editar/desactivar descuentos para uno o varios productos o todo el catálogo — **§11**.
 - **Reseñas:** ver todas, borrar las ofensivas.
 - **Clientes:** lista con rol, puntos, fecha de registro.
 - **Mensajes:** bandeja de contacto.
@@ -468,22 +476,19 @@ CREATE INDEX idx_promotions_active   ON promotions(active, starts_at, expires_at
 
 | Tipo | Origen | Ejemplo |
 |------|--------|---------|
-| **Precio con descuento en producto** | Superadmin / promoción | Producto de $150.000 → $120.000 |
+| **Descuento de producto** | Superadmin, desde el módulo Descuentos | Producto de $150.000 → $120.000 |
 | **Cupón** | Empleado/Superadmin | `AHORRA15` = 15% o $20.000 fijo |
 | **Promoción con fechas** | Superadmin | "30% en lentes de sol" del 15 al 30 de diciembre |
 | **Descuento general (superadmin)** | Superadmin | 10% en todo el catálogo por tiempo limitado |
 
 ### 10.2 Reglas de aplicación (¡importante!)
 
-1. **NO son acumulables.** Solo se aplica **el mejor descuento disponible** al cliente.
-2. El sistema evalúa en este orden y aplica el mayor beneficio:
-   - `discount_price` del producto (si existe)
-   - Promoción vigente que aplique
-   - Descuento general del superadmin vigente
-   - Cupón que el cliente ingrese
-3. Los precios del catálogo ya **incluyen IVA** (Colombia, 19%) — no se desglosa.
-4. Moneda: **COP**, formato `$ 150.000`.
-5. El descuento de **bienvenida lo define el superadmin** desde el panel (§11).
+1. **NO son acumulables.** Solo se aplica un descuento al cliente.
+2. Entre promociones y descuentos del superadmin se muestra el mayor beneficio; entre descuentos del superadmin que incluyan el mismo producto, prevalece el más reciente.
+3. El cupón que el cliente ingrese se valida aparte.
+4. Los precios del catálogo ya **incluyen IVA** (Colombia, 19%) — no se desglosa.
+5. Moneda: **COP**, formato `$ 150.000`.
+6. El descuento de **bienvenida lo define el superadmin** desde el panel (§11).
 
 ---
 
@@ -495,7 +500,7 @@ El panel del superadmin tendrá un apartado **"Descuentos"** donde podrá:
    - Título (ej: "Descuento de Navidad")
    - Tipo: porcentaje o monto fijo en COP
    - Valor (ej: 20% o $30.000)
-   - Alcance: **todo el catálogo** o **un producto específico**
+   - Alcance: **todo el catálogo** o **uno o varios productos seleccionados**
    - Fecha de inicio y fecha de expiración (opcional)
    - Activar / desactivar
 2. **Editar** un descuento existente.

@@ -19,8 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Datos: reseñas con producto y cliente
-$reviews = supabase_configured() ? svc_get('rest/v1/reviews', [
-    'select' => '*,products(name),profiles(full_name,email)',
+$reviews = panel_service_configured() ? svc_get('rest/v1/reviews', [
+    'select' => '*,products(name),profiles(full_name)',
     'order'  => 'created_at.desc',
     'limit'  => '200',
 ]) : [];
@@ -29,7 +29,7 @@ panel_header('Reseñas', 'resenas');
 ?>
 
 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-    <p class="text-sm" style="color:rgba(30,58,95,.6)"><?= count($reviews) ?> reseñas en total</p>
+    <p class="text-sm" style="color:rgba(0, 127, 157,.6)"><?= count($reviews) ?> reseñas en total</p>
 </div>
 
 <?php if (!$reviews): ?>
@@ -38,45 +38,25 @@ panel_header('Reseñas', 'resenas');
         Aún no hay reseñas de clientes.
     </div>
 <?php else: ?>
-    <div class="bg-white rounded-2xl shadow-sm border border-nude overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead class="bg-page text-left">
-                    <tr>
-                        <th class="px-4 py-3 font-semibold text-navy">Cliente</th>
-                        <th class="px-4 py-3 font-semibold text-navy">Producto</th>
-                        <th class="px-4 py-3 font-semibold text-navy">Calificación</th>
-                        <th class="px-4 py-3 font-semibold text-navy hidden md:table-cell">Fecha</th>
-                        <th class="px-4 py-3 font-semibold text-navy text-right">Acción</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($reviews as $r): ?>
-                        <tr class="border-t hover:bg-page/60" style="border-color:#F5EDE4">
-                            <td class="px-4 py-3">
-                                <p class="font-semibold text-navy"><?= e($r['profiles']['full_name'] ?? 'Cliente') ?></p>
-                                <p class="text-xs" style="color:rgba(30,58,95,.5)"><?= e($r['profiles']['email'] ?? '') ?></p>
-                            </td>
-                            <td class="px-4 py-3" style="color:rgba(30,58,95,.7)"><?= e($r['products']['name'] ?? '—') ?></td>
-                            <td class="px-4 py-3">
-                                <span class="text-gold" style="letter-spacing:1px"><?= str_repeat('★', (int) $r['rating']) ?><span class="text-gray-300"><?= str_repeat('★', 5 - (int) $r['rating']) ?></span></span>
-                            </td>
-                            <td class="px-4 py-3 hidden md:table-cell" style="color:rgba(30,58,95,.6)">
-                                <?= date('d/m/Y H:i', strtotime($r['created_at'])) ?>
-                            </td>
-                            <td class="px-4 py-3 text-right">
-                                <form method="post" action="resenas.php" class="inline" onsubmit="return confirm('¿Borrar esta reseña?')">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="action" value="delete">
-                                    <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-                                    <button type="submit" class="text-xs font-semibold px-3 py-1.5 rounded-lg text-red-600 border border-red-200 hover:bg-red-50 transition">🗑️ Borrar</button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+    <div class="panel-record-grid">
+        <?php foreach ($reviews as $r): ?>
+            <article class="panel-record-card panel-review-card">
+                <div class="panel-review-rating" aria-label="<?= (int) $r['rating'] ?> de 5 estrellas">
+                    <?= str_repeat('★', (int) $r['rating']) ?><span><?= str_repeat('★', 5 - (int) $r['rating']) ?></span>
+                </div>
+                <p class="panel-review-product"><?= e($r['products']['name'] ?? 'Producto eliminado') ?></p>
+                <h2><?= e($r['profiles']['full_name'] ?? 'Cliente') ?></h2>
+                <p class="panel-review-date"><?= e(date('d/m/Y · H:i', strtotime($r['created_at']))) ?></p>
+                <form method="post" action="resenas.php" onsubmit="return confirm('¿Borrar esta reseña?')">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
+                    <button type="submit" class="panel-card-action panel-card-action-danger">
+                        <span aria-hidden="true">⌫</span> Eliminar reseña
+                    </button>
+                </form>
+            </article>
+        <?php endforeach; ?>
     </div>
 <?php endif; ?>
 

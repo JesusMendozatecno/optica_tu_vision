@@ -74,15 +74,30 @@ function supabase_request(
         }
     }
 
+    $retryAfter = null;
     $ch = curl_init();
     $curlOptions = [
         CURLOPT_URL            => $url,
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 20,
-        CURLOPT_CONNECTTIMEOUT => 10,
+        // Fallo rápido: si Supabase no responde, la página sigue sin datos en vez de colgar 30s
+        CURLOPT_TIMEOUT        => 8,
+        CURLOPT_CONNECTTIMEOUT => 5,
         CURLOPT_CUSTOMREQUEST  => strtoupper($method),
         CURLOPT_HTTPHEADER     => $headers,
+        CURLOPT_ENCODING       => '',
         CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_HEADERFUNCTION => static function ($handle, string $headerLine) use (&$retryAfter): int {
+            if (stripos($headerLine, 'Retry-After:') === 0) {
+                $value = trim(substr($headerLine, strlen('Retry-After:')));
+                if (ctype_digit($value)) {
+                    $retryAfter = (int) $value;
+                } else {
+                    $retryAt = strtotime($value);
+                    $retryAfter = $retryAt === false ? null : max(0, $retryAt - time());
+                }
+            }
+            return strlen($headerLine);
+        },
     ];
     if ($caBundle !== '') {
         $curlOptions[CURLOPT_CAINFO] = $caBundle;
@@ -113,7 +128,13 @@ function supabase_request(
         }
     }
 
-    return ['ok' => $ok, 'status' => $status, 'data' => $decoded, 'error' => $error];
+    return [
+        'ok'          => $ok,
+        'status'      => $status,
+        'data'        => $decoded,
+        'error'       => $error,
+        'retry_after' => $retryAfter,
+    ];
 }
 
 /**
@@ -141,17 +162,22 @@ function supabase_post(string $path, array $body, bool $service = false, ?string
  */
 function auth_signup(string $email, string $password, array $metadata = []): array
 {
-    $res = supabase_post('auth/v1/signup', [
+    $payload = [
         'email'    => $email,
         'password' => $password,
-        'data'     => $metadata,
-    ]);
+    ];
+    if ($metadata !== []) {
+        $payload['data'] = $metadata;
+    }
+
+    $res = supabase_post('auth/v1/signup', $payload);
     return [
         'ok'      => $res['ok'],
         'status'  => $res['status'],
         'user'    => $res['data']['user'] ?? null,
         'session' => $res['data']['session'] ?? null,
         'error'   => $res['error'],
+        'retry_after' => $res['retry_after'] ?? null,
     ];
 }
 
@@ -169,16 +195,8 @@ function auth_login(string $email, string $password): array
         'status'  => $res['status'],         // HTTP real (sin esto, todo fallo parecía "status 0" = error de red)
         'session' => $res['data'] ?? null,   // access_token, refresh_token, user
         'error'   => $res['error'],
+        'retry_after' => $res['retry_after'] ?? null,
     ];
-}
-
-/**
- * Obtener usuario actual a partir de su access_token.
- */
-function auth_user(string $accessToken): array
-{
-    $res = supabase_get('auth/v1/user', [], false, $accessToken);
-    return ['ok' => $res['ok'], 'user' => $res['data'], 'error' => $res['error']];
 }
 
 /**
@@ -190,7 +208,7 @@ function auth_recover(string $email, string $redirectTo): array
         'email'     => $email,
         'redirect_to' => $redirectTo,
     ]);
-    return ['ok' => $res['ok'], 'error' => $res['error']];
+    return ['ok' => $res['ok'], 'status' => $res['status'], 'error' => $res['error']];
 }
 
 /**
@@ -227,6 +245,17 @@ function auth_error_message(?string $error): string
         return t('err_auth_connection', 'No se pudo conectar con Supabase. Inténtalo nuevamente en unos minutos.');
     }
     if (
+        stripos($raw, 'invalid api key') !== false
+        || stripos($raw, 'no api key found') !== false
+        || stripos($raw, 'api key is required') !== false
+        || stripos($raw, 'configura SUPABASE_PUBLISHABLE_KEY') !== false
+    ) {
+        return t('err_supabase_key', 'Supabase rechazó la clave pública. Revisa SUPABASE_PUBLISHABLE_KEY en .env.');
+    }
+    if (stripos($raw, 'email not confirmed') !== false) {
+        return t('err_email_not_confirmed', 'Confirma tu correo electrónico antes de iniciar sesión.');
+    }
+    if (
         stripos($raw, 'already registered') !== false
         || stripos($raw, 'already exists') !== false
         || stripos($raw, 'user exists') !== false
@@ -249,6 +278,12 @@ function auth_error_message(?string $error): string
     ) {
         return t('err_email_delivery', 'Supabase no pudo enviar el correo de confirmación. Revisa la configuración de correo.');
     }
+    if (stripos($raw, 'email rate limit exceeded') !== false) {
+        return t(
+            'err_email_rate_limit',
+            'Supabase alcanzó el límite de correos de confirmación. Espera antes de volver a registrarte o configura un SMTP propio.'
+        );
+    }
     if (stripos($raw, 'database error saving new user') !== false || stripos($raw, 'database error') !== false) {
         return t('err_signup_profile', 'Supabase no pudo crear el perfil. Revisa la tabla profiles y su trigger de registro.');
     }
@@ -258,7 +293,11 @@ function auth_error_message(?string $error): string
     if (stripos($raw, 'password') !== false) {
         return t('err_password', 'La contraseña debe tener al menos 6 caracteres.');
     }
-    if (stripos($raw, 'rate limit') !== false || stripos($raw, 'too many') !== false) {
+    if (
+        stripos($raw, 'rate limit') !== false
+        || stripos($raw, 'too many') !== false
+        || stripos($raw, 'too many requests') !== false
+    ) {
         return t('err_too_many', 'Demasiados intentos. Espera un minuto.');
     }
     return t('err_generic', 'Ocurrió un error. Inténtalo de nuevo.');

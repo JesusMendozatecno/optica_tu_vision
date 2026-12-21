@@ -40,7 +40,13 @@ Ejecuta **en este orden**, pegando el contenido completo de cada archivo y clic 
 
 ✅ Verificación: ve a **Table Editor** y deberías ver las tablas
 `profiles`, `categories`, `products` (con 20 filas), `reviews`, `coupons`,
-`coupon_redemptions`, `promotions`, `admin_discounts` y `contact_messages`.
+`coupon_redemptions`, `promotions`, `admin_discounts`, `admin_discount_products`
+y `contact_messages`.
+
+Si ya configuraste Supabase antes de agregar la selección de varios productos
+por descuento, vuelve a ejecutar `database/schema.sql` y después
+`database/rls.sql` para agregar el indicador de alcance, crear la tabla de
+asociaciones y aplicar sus políticas.
 
 ---
 
@@ -55,6 +61,12 @@ Ve a **Authentication → Providers**:
 3. En **Authentication → URL Configuration** agrega estas URLs:
    - Site URL: `http://localhost/proyecto francis/optica tu vision/`
    - Redirect URLs: `http://localhost/proyecto francis/optica tu vision/*`
+
+> En producción, mantén la confirmación de correo y configura un servidor SMTP
+> propio en los ajustes de autenticación de Supabase. El remitente de prueba
+> de Supabase tiene límites de envío; no reintentes el registro repetidamente
+> cuando aparezca `email rate limit exceeded`. Revisa también **Authentication
+> → Users**: el usuario podría haberse creado aunque no se haya enviado el correo.
 
 ---
 
@@ -73,14 +85,27 @@ Ve a **Authentication → Providers**:
 SUPABASE_URL=https://abcdefgh.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 SUPABASE_SERVICE_KEY=sb_secret_...
-SITE_URL=http://localhost/proyecto francis/optica tu vision
+SITE_URL=
 ```
+
+`SITE_URL` es opcional: déjalo vacío para que el sitio detecte el dominio,
+HTTPS y la subcarpeta actuales, incluidos los enlaces del generador de QR.
 
 > 🔒 El archivo `.env` está en `.gitignore`: **nunca se sube al repositorio**.
 >
 > El cliente PHP envía las claves publicable y secreta como `apikey`; las
 > peticiones de usuarios autenticados usan su token `Bearer`. La clave secreta
 > solo se usa en el backend para funciones administrativas y omite RLS.
+>
+> El inicio de sesión y el registro solo necesitan `SUPABASE_URL` y la clave
+> publicable (o la antigua clave anon). `SUPABASE_SERVICE_KEY` se reserva para
+> las operaciones administrativas del panel; no la compartas ni la uses en el
+> navegador.
+>
+> Las imágenes que se suben desde **Panel → Productos** se guardan en
+> `public/assets/img/products/uploads/` y la base de datos conserva esa ruta.
+> Asegúrate de que PHP pueda escribir en esa carpeta y de incluirla en las
+> copias de seguridad y en el almacenamiento persistente del servidor.
 
 ---
 
@@ -124,6 +149,7 @@ SELECT full_name, role FROM public.profiles;
 |---------|------------------|
 | `SUPABASE_URL no configurada` | Falta el archivo `.env` o está mal el nombre |
 | `Invalid API key` | Claves copiadas mal en `.env` (revisa espacios) |
+| `email rate limit exceeded` | Se alcanzó el límite de correos de confirmación de Supabase. Espera a que se restablezca o configura SMTP propio; no repitas el registro varias veces. |
 | Error 401 en login | Revisa que el usuario exista en **Authentication → Users** |
 | Registro crea usuario pero sin perfil | Ejecuta de nuevo `schema.sql` (el trigger `handle_new_user`) |
 | Página en blanco | Revisa `C:\xampp\apache\logs\error.log` |
